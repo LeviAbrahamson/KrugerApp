@@ -63,6 +63,19 @@
   #speed .lim.over { animation:blink .6s infinite alternate; }
   @keyframes blink { to { background:#c62828; color:#fff; } }
   #speed[hidden] { display:none; }
+  #look { position:fixed; z-index:2; left:50%; transform:translateX(-50%); bottom:calc(196px + env(safe-area-inset-bottom)); display:flex; gap:6px; }
+  #look[hidden] { display:none; }
+  #nav { position:fixed; z-index:3; left:50%; transform:translateX(-50%); top:calc(158px + env(safe-area-inset-top)); width:min(94vw, 420px);
+    background:#0b3a55ee; border:1px solid #38bdf8; border-radius:14px; padding:8px 10px; display:flex; align-items:center; gap:8px; font-size:14px; box-shadow:0 4px 14px #0007; }
+  #nav[hidden], #navPick[hidden] { display:none; }
+  #nav .turn { font-size:26px; line-height:1; width:30px; text-align:center; }
+  #nav .txt { flex:1; min-width:0; } #nav .txt b { display:block; font-size:15px; } #nav .txt small { opacity:.85; }
+  #nav .chip { padding:8px 10px; font-size:13px; } #nav .chip[aria-pressed="true"] { background:#38bdf8; color:#04263a; border-color:#38bdf8; }
+  #navPick { position:fixed; z-index:4; right:calc(14px + env(safe-area-inset-right)); bottom:calc(150px + env(safe-area-inset-bottom)); background:#111c; backdrop-filter:blur(6px);
+    border:1px solid #ffffff44; border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; min-width:200px; }
+  #navPick .lbl { padding:0 2px 2px; }
+  @media (max-height:520px) { #nav { top:calc(8px + env(safe-area-inset-top)); } #look { top:auto; bottom:calc(22px + env(safe-area-inset-bottom)); } }
+  #look .chip { padding:9px 11px; font-size:14px; white-space:nowrap; }
   #credit { position:fixed; z-index:2; left:0; right:0; bottom:calc(2px + env(safe-area-inset-bottom)); text-align:center; font-size:10px; opacity:.85; text-shadow:0 1px 2px #000; pointer-events:none; }
   #credit a { color:#fff; pointer-events:auto; }
   #credit[hidden] { display:none; }
@@ -92,10 +105,18 @@
 </div>
 <div class="br">
   <button class="chip" id="enterBtn" hidden style="background:#3d5a3a;border-color:#3d5a3a"></button>
+  <button class="chip" id="routeBtn" hidden>🧭 Route to…</button>
   <button class="chip" id="driveBtn" aria-pressed="false" hidden>🚙 Drive</button>
   <button class="chip" id="viewBtn" aria-pressed="false">⬚ Overview</button>
 </div>
 <div id="speed" hidden></div>
+<div id="look" role="toolbar" aria-label="Look around from the car" hidden>
+  <button class="chip" data-look="1" aria-label="Look left">◀</button><button class="chip" data-look="back">Behind</button><button class="chip" data-look="0">Ahead</button><button class="chip" data-look="-1" aria-label="Look right">▶</button>
+  <button class="chip" id="seatBtn" aria-pressed="false">🧑 Driver seat</button>
+</div>
+<div id="nav" hidden aria-live="polite"><span class="turn" id="navTurn">⬆</span><span class="txt" id="navTxt"></span>
+  <button class="chip" id="autoBtn" aria-pressed="false">🤖 Auto drive</button><button class="chip" id="navEnd" aria-label="End route">✕</button></div>
+<div id="navPick" role="dialog" aria-label="Choose where to drive" hidden></div>
 <div id="hint">Drag to look around.<br>Use the circle to walk.</div>
 <section id="info" hidden aria-live="polite"></section>
 <div id="credit" hidden>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, via Overture Maps · heights: AWS Terrain Tiles</div>
@@ -993,6 +1014,7 @@ BUILD.camp = () => {
   const rec = big.filter(b => Math.hypot(b.x - gate[0], b.z - gate[1]) < 180).sort((a, b) => b.a - a.a)[0];
   const DEST = [['Main gate', gate[0], gate[1]], ['Bungalows', sp[1][1], sp[1][2]], ['River front', sp[2][1], sp[2][2]], ['Campsite', sp[3][1], sp[3][2]]];
   if (rec) DEST.push(['Reception', rec.x, rec.z]);
+  campDest = DEST;
   const nodes = new Map(), key = (x, z) => Math.round(x) + ',' + Math.round(z);
   for (const r of C.roads) { if (r.w < 3 || r.p.length < 2) continue; for (const [i, j] of [[0, 1], [r.p.length - 1, r.p.length - 2]]) { const [x, z] = r.p[i], [nx, nz] = r.p[j], k = key(x, z); if (!nodes.has(k)) nodes.set(k, { x, z, br: [] }); nodes.get(k).br.push({ a: Math.atan2(nz - z, nx - x), w: r.w, c: r.c }); } }
   const signTex = (lines) => { const c = document.createElement('canvas'); c.width = 512; c.height = 64 + lines.length * 88; const g = c.getContext('2d'); g.fillStyle = '#5a3a22'; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#f1e6cf'; g.lineWidth = 8; g.strokeRect(10, 10, c.width - 20, c.height - 20); g.fillStyle = '#f1e6cf'; g.font = 'bold 54px system-ui, sans-serif'; g.textBaseline = 'middle';
@@ -1061,8 +1083,8 @@ async function enterUnit(u) {
 async function backToCamp() { const r = campReturn; campReturn = null; await build('camp'); setMode('walk'); st.x = r.x; st.z = r.z; st.yaw = r.yaw; st.pitch = -.05; st.y = groundAt(st.x, st.z); }
 
 /* ---------- driving ---------- */
-let campRoads = [], roadGrid = new Map(), car = null;
-const carS = { x: 0, z: 0, yaw: 0, v: 0, steer: 0, cy: 0, pitch: 0, camYaw: 0, camPitch: .18 };
+let campRoads = [], roadGrid = new Map(), car = null, campDest = [];
+const carS = { x: 0, z: 0, yaw: 0, v: 0, steer: 0, cy: 0, pitch: 0, camYaw: 0, camPitch: .18, lookIdle: 0, lockLook: false, seat: false };
 function roadAt(x, z) { const i0 = Math.floor(x / 10), j0 = Math.floor(z / 10); let best = null; for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const p of roadGrid.get(i * 4096 + j) || []) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < p[2] && (!best || d < best.d)) best = { d, lim: p[3] }; } return best; }
 function buildCar() {
   const g = new THREE.Group(); root.add(g); car = g; g.visible = false;
@@ -1077,6 +1099,7 @@ function buildCar() {
   const lightM = mat({ color: '#fff8e0', emissive: '#fff1c0', emissiveIntensity: 0 }), tail = mat({ color: '#a01010', emissive: '#ff2020', emissiveIntensity: .3 });
   for (const sx of [-.65, .65]) { add(new THREE.BoxGeometry(.32, .14, .04), lightM, sx, .85, -2.31); add(new THREE.BoxGeometry(.3, .12, .04), tail, sx, .85, 2.31); }
   g.userData.lightM = lightM;
+  g.userData.cabin = g.children.filter(o => o.position.y > 1.1); // hidden in the driver seat so you see out
   const wheels = []; const wg = new THREE.CylinderGeometry(.4, .4, .3, 18); wg.rotateZ(Math.PI / 2);
   for (const [x, z] of [[-.9, -1.45], [.9, -1.45], [-.9, 1.45], [.9, 1.45]]) { const w = add(wg, M.tyre, x, .4, z); wheels.push(w); }
   g.userData.wheels = wheels;
@@ -1087,7 +1110,7 @@ function startDrive() {
   if (!car) return;
   const r = roadAt(st.x, st.z); let x = st.x, z = st.z, yaw = st.yaw;
   if (!r) { let best = null; for (const k of [...roadGrid.values()]) for (const p of k) { const d = Math.hypot(p[0] - st.x, p[1] - st.z); if (!best || d < best.d) best = { d, p }; } if (best) { x = best.p[0]; z = best.p[1]; } }
-  Object.assign(carS, { x, z, yaw, v: 0, steer: 0, cy: groundAt(x, z), camYaw: 0 });
+  Object.assign(carS, { x, z, yaw, v: 0, steer: 0, cy: groundAt(x, z), camYaw: 0, lockLook: false, lookIdle: 0 });
   car.visible = true; setMode('drive');
 }
 function stopDrive() { st.x = carS.x + Math.cos(carS.yaw) * 2.2; st.z = carS.z - Math.sin(carS.yaw) * 2.2; st.yaw = carS.yaw; st.pitch = -.05; collide(); setMode('walk'); }
@@ -1095,6 +1118,8 @@ function driveStep(dt) {
   const kb = st.keys; let t = (kb.KeyW || kb.ArrowUp ? 1 : 0) - (kb.KeyS || kb.ArrowDown ? 1 : 0), s = (kb.KeyD || kb.ArrowRight ? 1 : 0) - (kb.KeyA || kb.ArrowLeft ? 1 : 0);
   t -= st.jy; s += st.jx; t = Math.max(-1, Math.min(1, t)); s = Math.max(-1, Math.min(1, s));
   const road = roadAt(carS.x, carS.z), vmax = road ? 16 : 6;
+  if (nav && nav.auto) { if (Math.abs(t) > .2 || Math.abs(s) > .2) { nav.auto = false; $('#autoBtn').setAttribute('aria-pressed', 'false'); hint('Auto drive off. You are driving.'); } else [t, s] = autoPilot(road); }
+  if (carS.autoBrake) { if (Math.abs(t) > .2 || carS.v < .1) carS.autoBrake = 0; else t = -1; }
   if (t > 0) carS.v = carS.v < 0 ? carS.v + 9 * t * dt : Math.min(vmax, carS.v + 4.5 * t * dt);
   else if (t < 0) carS.v = carS.v > 0 ? carS.v + 9 * t * dt : Math.max(-4, carS.v + 2.5 * t * dt);
   else carS.v *= Math.max(0, 1 - 1.2 * dt);
@@ -1110,13 +1135,96 @@ function driveStep(dt) {
   carS.cy += (y - carS.cy) * Math.min(1, dt * 12); carS.pitch = Math.atan2(yF - yB, 3);
   car.position.set(carS.x, carS.cy, carS.z); car.rotation.set(0, carS.yaw, 0); car.rotateX(carS.pitch);
   for (const [i, w] of car.userData.wheels.entries()) { w.rotation.x -= carS.v * dt / .4; if (i < 2) w.rotation.y = -carS.steer * .45; }
-  // chase camera
-  carS.camYaw *= Math.max(0, 1 - dt * (ptrs.size ? 0 : 1.2));
-  const cyaw = carS.yaw + carS.camYaw, back = 7.5, cx = carS.x + Math.sin(cyaw) * back, cz = carS.z + Math.cos(cyaw) * back, cyy = Math.max(groundAt(cx, cz) + 1, carS.cy + 2.2 + carS.camPitch * 8);
-  camera.position.lerp(new THREE.Vector3(cx, cyy, cz), Math.min(1, dt * 5)); camera.lookAt(carS.x - Math.sin(cyaw) * 4, carS.cy + 1.1, carS.z - Math.cos(cyaw) * 4);
+  // camera: drag (or Q/E, or the look buttons) turns the view; it eases back to the road ahead a few seconds after you let go
+  const kq = (kb.KeyQ ? 1 : 0) - (kb.KeyE ? 1 : 0); if (kq) { carS.camYaw += kq * 1.8 * dt; carS.lookIdle = 0; carS.lockLook = false; }
+  if (ptrs.size || kq) carS.lookIdle = 0; else carS.lookIdle += dt;
+  if (!carS.lockLook && carS.lookIdle > 2.5) carS.camYaw *= Math.max(0, 1 - dt * 1.5);
+  carS.camYaw = Math.atan2(Math.sin(carS.camYaw), Math.cos(carS.camYaw));
+  const cyaw = carS.yaw + carS.camYaw;
+  for (const o of car.userData.cabin) o.visible = !carS.seat;
+  if (carS.seat) {
+    // right-hand drive, as in South Africa
+    const sx2 = carS.x + Math.cos(carS.yaw) * .4 + Math.sin(carS.yaw) * .1, sz2 = carS.z - Math.sin(carS.yaw) * .4 + Math.cos(carS.yaw) * .1, ey = carS.cy + 1.45;
+    camera.position.set(sx2, ey, sz2); const pv = (.18 - carS.camPitch) * 1.4 + carS.pitch;
+    camera.lookAt(sx2 - Math.sin(cyaw) * 10, ey + Math.tan(pv) * 10, sz2 - Math.cos(cyaw) * 10);
+  } else {
+    const back = 7.5, cx = carS.x + Math.sin(cyaw) * back, cz = carS.z + Math.cos(cyaw) * back, cyy = Math.max(groundAt(cx, cz) + 1, carS.cy + 2.2 + carS.camPitch * 8);
+    camera.position.lerp(new THREE.Vector3(cx, cyy, cz), Math.min(1, dt * (ptrs.size || carS.lockLook ? 9 : 5))); camera.lookAt(carS.x - Math.sin(cyaw) * 4, carS.cy + 1.1, carS.z - Math.cos(cyaw) * 4);
+  }
   const kmh = Math.round(Math.abs(carS.v) * 3.6), lim = road ? road.lim : null;
   $('#speed').innerHTML = `<b>${kmh}</b> km/h${lim ? ` · <span class="lim${kmh > lim ? ' over' : ''}">${lim}</span>` : ' · off road'}`;
-  st.x = carS.x; st.z = carS.z;
+  st.x = carS.x; st.z = carS.z; updateNav(dt);
+}
+
+/* ---------- route guidance and auto drive ---------- */
+let roadNet = null, nav = null;
+function buildRoadNet() {
+  const id = new Map(), P = [], adj = [];
+  const node = (x, z) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); if (!id.has(k)) { id.set(k, P.length); P.push([x, z]); adj.push([]); } return id.get(k); };
+  const link = (a, b) => { if (a === b) return; const d = Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); adj[a].push([b, d]); adj[b].push([a, d]); };
+  const ends = [];
+  for (const r of campRoads) { let prev = -1; r.p.forEach(([x, z], i) => { const n = node(x, z); if (prev >= 0) link(prev, n); prev = n; if (i === 0 || i === r.p.length - 1) ends.push(n); }); }
+  // ways that end next to another road without sharing a point still join up
+  for (const e of ends) if (adj[e].length === 1) { let best = -1, bd = 7; for (let j = 0; j < P.length; j++) { if (j === e || adj[e].some(q => q[0] === j)) continue; const d = Math.hypot(P[j][0] - P[e][0], P[j][1] - P[e][1]); if (d < bd) { bd = d; best = j; } } if (best >= 0) link(e, best); }
+  roadNet = { P, adj };
+}
+function nearestNode(x, z) { const P = roadNet.P; let b = 0, bd = 1e18; for (let i = 0; i < P.length; i++) { const d = (P[i][0] - x) ** 2 + (P[i][1] - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; }
+function findPath(x0, z0, x1, z1) {
+  if (!roadNet) buildRoadNet(); const { P, adj } = roadNet, a = nearestNode(x0, z0), b = nearestNode(x1, z1);
+  const dist = new Float64Array(P.length).fill(Infinity), from = new Int32Array(P.length).fill(-1), done = new Uint8Array(P.length); dist[a] = 0;
+  for (;;) { let u = -1, ud = Infinity; for (let i = 0; i < P.length; i++) if (!done[i] && dist[i] < ud) { ud = dist[i]; u = i; } if (u < 0 || u === b) break; done[u] = 1; for (const [v, d] of adj[u]) if (ud + d < dist[v]) { dist[v] = ud + d; from[v] = u; } }
+  if (!isFinite(dist[b])) return null;
+  const ids = []; for (let v = b; v >= 0; v = from[v]) ids.push(v); ids.reverse();
+  const pts = [[x0, z0]]; for (const i of ids) pts.push(P[i]);
+  const out = []; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t < L; t += 2) out.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L]); }
+  out.push(pts[pts.length - 1]); return out;
+}
+const navMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
+function startRoute(i) {
+  const d = campDest[i]; if (!d) return; endRoute();
+  const path = findPath(carS.x, carS.z, d[1], d[2]); if (!path || path.length < 2) { hint('No road route found from here.'); return; }
+  // a glowing ribbon with arrow notches, drawn over the road
+  const pos = [], idx = []; const W = .7;
+  for (let i = 0; i < path.length; i++) {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, y = groundAt(path[i][0], path[i][1]) + .32;
+    const w = i % 3 === 0 ? W * 1.6 : W; pos.push(path[i][0] + nx * w, y, path[i][1] + nz * w, path[i][0] - nx * w, y, path[i][1] - nz * w);
+    if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const line = new THREE.Mesh(g, navMat); line.renderOrder = 5; root.add(line);
+  const flag = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3, 16), navMat); flag.rotation.x = Math.PI; const e = path[path.length - 1]; flag.position.set(e[0], groundAt(e[0], e[1]) + 4, e[1]); root.add(flag);
+  nav = { name: d[0], path, prog: 0, line, flag, auto: false, len: path.length * 2 };
+  $('#navPick').hidden = true; $('#nav').hidden = false; $('#autoBtn').setAttribute('aria-pressed', 'false'); updateNav(0);
+}
+function endRoute() { if (nav) { nav.line.geometry.dispose(); nav.line.removeFromParent(); nav.flag.removeFromParent(); } nav = null; const n = $('#nav'); if (n) n.hidden = true; }
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+function updateNav(dt) {
+  if (!nav) return; const P = nav.path;
+  // progress: closest point a little way ahead of where we were
+  let b = nav.prog, bd = 1e18; for (let i = nav.prog; i < Math.min(P.length, nav.prog + 25); i++) { const d = (P[i][0] - carS.x) ** 2 + (P[i][1] - carS.z) ** 2; if (d < bd) { bd = d; b = i; } }
+  nav.prog = b; nav.flag.rotation.y += dt * 2;
+  if (Math.sqrt(bd) > 18) { const au = nav.auto; startRoute(campDest.findIndex(d => d[0] === nav.name)); if (nav && au) { nav.auto = true; $('#autoBtn').setAttribute('aria-pressed', 'true'); } return; } // left the route: plan again
+  const left = (P.length - 1 - b) * 2;
+  if (left < 6) { const n = nav.name; endRoute(); carS.autoBrake = 1; hint(`🏁 You have arrived at ${n}.`); return; }
+  // next turn
+  let turn = '⬆', say = 'Follow the blue line', h0 = null;
+  for (let i = b + 2; i < Math.min(P.length - 6, b + 45); i++) {
+    const a = Math.atan2(P[i][0] - P[i - 2][0], P[i][1] - P[i - 2][1]), c = Math.atan2(P[i + 5][0] - P[i][0], P[i + 5][1] - P[i][1]), dA = wrapA(c - a);
+    if (Math.abs(dA) > .6) { const m = (i - b) * 2, right = dA < 0; turn = right ? '↱' : '↰'; say = `Turn ${right ? 'right' : 'left'} in ${m < 10 ? 'a few' : Math.round(m / 10) * 10} m`; break; }
+  }
+  $('#navTurn').textContent = turn;
+  $('#navTxt').innerHTML = `<b>${say}</b><small>${nav.name} · ${left > 950 ? (left / 1000).toFixed(1) + ' km' : Math.round(left / 10) * 10 + ' m'} to go</small>`;
+}
+function autoPilot(road) {
+  // steer at a point ~8 m along the route, slow down for bends and the finish
+  const P = nav.path, b = nav.prog, T = P[Math.min(P.length - 1, b + 4)];
+  const want = Math.atan2(-(T[0] - carS.x), -(T[1] - carS.z)), diff = wrapA(want - carS.yaw);
+  const s = Math.max(-1, Math.min(1, -diff * 2.4));
+  let bend = 0; for (let i = b + 1; i < Math.min(P.length - 3, b + 12); i++) bend = Math.max(bend, Math.abs(wrapA(Math.atan2(P[i + 3][0] - P[i][0], P[i + 3][1] - P[i][1]) - Math.atan2(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]))));
+  const lim = (road ? road.lim : 20) / 3.6 * .9, left = (P.length - 1 - b) * 2;
+  const vt = Math.min(lim, bend > .9 ? 3.5 : bend > .5 ? 5.5 : lim, Math.max(1.5, left * .45));
+  const t = Math.max(-1, Math.min(1, (vt - carS.v) * .7));
+  return [t, s];
 }
 
 /* ---------- sky, sun and lighting moods ---------- */
@@ -1199,7 +1307,7 @@ async function build(key) {
   }
   if (root) { scene.remove(root); disposeTree(root); }
   root = new THREE.Group(); scene.add(root);
-  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = []; trunks = []; wallGroups = []; baseGround = null; segGrid = null; car = null; signSpots = []; campUnits = []; streetLamps = []; streetPool = []; campRoads = []; roadGrid = new Map();
+  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = []; trunks = []; wallGroups = []; baseGround = null; segGrid = null; car = null; signSpots = []; campUnits = []; streetLamps = []; streetPool = []; campRoads = []; roadGrid = new Map(); campDest = []; roadNet = null; endRoute();
   seed = 1234;
   const s = BUILD[key]();
   current = ROOMS.find(r => r.key === key);
@@ -1218,7 +1326,7 @@ async function build(key) {
   if (campReturn && !isCamp) $('#ttl').innerHTML = `Bungalow ${campReturn.n}<small>Free · ${campReturn.river ? 'riverside' : 'standard'} bungalow · sample interior</small>`;
   $('#spots').innerHTML = '<span class="lbl">Go to</span>' + (campReturn && !isCamp ? '<button class="chip sm" id="backCamp" style="background:#e8c07a;color:#2a1d0c">⬅ Back to camp</button>' : '') + '<button class="chip sm" id="allBtn">⤢ Whole place</button>' + spots.map((p, i) => `<button class="chip sm" data-spot="${i}">${p[0]}</button>`).join('');
   lampsOn = MOODS[mood].lamps > 0;
-  if (st.mode === 'drive') { st.mode = 'walk'; $('#speed').hidden = true; $('#joy span').textContent = 'Walk'; }
+  if (st.mode === 'drive') { st.mode = 'walk'; $('#speed').hidden = true; $('#look').hidden = true; $('#routeBtn').hidden = true; $('#navPick').hidden = true; $('#joy span').textContent = 'Walk'; }
   $('#driveBtn').hidden = !isCamp; $('#driveBtn').textContent = '🚙 Drive';
   goSpawn(); applyMood(); fillInfo();
   roofsVisible();
@@ -1274,8 +1382,8 @@ function setMode(m) {
   $('#viewBtn').setAttribute('aria-pressed', m === 'overview');
   $('#joy').style.visibility = m === 'overview' ? 'hidden' : ''; $('#angles').hidden = m !== 'overview';
   $('#joy span').textContent = m === 'drive' ? 'Drive' : 'Walk';
-  $('#driveBtn').hidden = !isCamp; $('#driveBtn').textContent = m === 'drive' ? '🚶 Get out' : '🚙 Drive'; $('#driveBtn').setAttribute('aria-pressed', m === 'drive'); $('#speed').hidden = m !== 'drive';
-  if (m === 'drive') { carLights(); hint(coarse ? 'Push the circle up to drive, down to brake.<br>Left and right to steer.' : 'W or ↑ to drive, S or ↓ to brake.<br>A D or ← → to steer.'); return; }
+  $('#driveBtn').hidden = !isCamp; $('#driveBtn').textContent = m === 'drive' ? '🚶 Get out' : '🚙 Drive'; $('#driveBtn').setAttribute('aria-pressed', m === 'drive'); $('#speed').hidden = m !== 'drive'; $('#look').hidden = m !== 'drive'; $('#routeBtn').hidden = m !== 'drive'; if (m !== 'drive') { endRoute(); $('#navPick').hidden = true; }
+  if (m === 'drive') { carLights(); hint(coarse ? 'Push the circle up to drive, down to brake.<br>Drag the screen to look around.' : 'W or ↑ to drive, S or ↓ to brake, A D to steer.<br>Drag or Q / E to look around.'); return; }
   if (m === 'overview') { ov.t = [...center]; ov.d = ov.home * 1.25; zoomHome(); st.thG = st.th; st.phG = st.ph = .95; }
   hint(m === 'walk' ? (coarse ? 'Drag to look around.<br>Use the circle to walk.' : 'Drag to look around.<br>Walk with W A S D or the arrow keys.') : (coarse ? 'Tap a room to zoom in. Drag to turn,<br>pinch to zoom, two fingers to move.' : 'Click a room to zoom in.<br>Scroll to zoom, right-drag or Shift-drag to move.'));
 }
@@ -1305,7 +1413,7 @@ canvas.addEventListener('pointermove', e => {
   }
   if (ptrs.size > 1) return;
   const k = e.pointerType === 'touch' ? .0058 : .0045;
-  if (st.mode === 'drive') { carS.camYaw += dx * k; carS.camPitch = Math.max(-.1, Math.min(.9, carS.camPitch + dy * k * .5)); }
+  if (st.mode === 'drive') { carS.lockLook = false; carS.camYaw += dx * k * 1.3; carS.camPitch = Math.max(-.1, Math.min(.9, carS.camPitch + dy * k * .5)); }
   else if (st.mode === 'walk') { st.yaw += dx * k; st.pitch = Math.max(-1.25, Math.min(1.25, st.pitch + dy * k)); }
   else if (p.btn === 2 || p.shift) pan(dx, dy);
   else { st.th -= dx * .008; st.ph = Math.max(.02, Math.min(1.4, st.ph - dy * .006)); st.thG = st.th; st.phG = st.ph; }
@@ -1344,6 +1452,12 @@ document.addEventListener('click', e => {
   else if (b.dataset.rot) { st.thG += +b.dataset.rot * Math.PI / 4; }
   else if (b.id === 'enterBtn') { if (nearUnit && nearUnit.free) enterUnit(nearUnit); }
   else if (b.id === 'backCamp') backToCamp();
+  else if (b.dataset.look) { const v = b.dataset.look; if (v === 'back') { carS.camYaw = Math.PI; carS.lockLook = true; } else if (v === '0') { carS.camYaw = 0; carS.lockLook = false; } else { carS.camYaw += +v * Math.PI / 4; carS.lockLook = true; } carS.lookIdle = 0; }
+  else if (b.id === 'routeBtn') { const pk = $('#navPick'); pk.innerHTML = '<span class="lbl">Drive me to</span>' + campDest.map((d, i) => `<button class="chip" data-dest="${i}">${{ 'Main gate': '🚧', Bungalows: '🛖', 'River front': '🌊', Campsite: '⛺', Reception: '🛎' }[d[0]] || '📍'} ${d[0]}</button>`).join(''); pk.hidden = !pk.hidden; }
+  else if (b.dataset.dest) startRoute(+b.dataset.dest);
+  else if (b.id === 'autoBtn') { if (!nav) return; nav.auto = !nav.auto; b.setAttribute('aria-pressed', nav.auto); hint(nav.auto ? 'Auto drive on. Touch the controls to take over.' : 'Auto drive off.'); }
+  else if (b.id === 'navEnd') endRoute();
+  else if (b.id === 'seatBtn') { carS.seat = !carS.seat; b.textContent = carS.seat ? '🚙 Behind car' : '🧑 Driver seat'; b.setAttribute('aria-pressed', carS.seat); }
   else if (b.id === 'allBtn') { if (st.mode === 'drive') stopDrive(); if (st.mode !== 'overview') setMode('overview'); zoomHome(); }
   else if (b.id === 'viewBtn') { if (st.mode === 'drive') stopDrive(); setMode(st.mode === 'overview' ? 'walk' : 'overview'); }
   else if (b.id === 'driveBtn') { if (st.mode === 'drive') stopDrive(); else { if (st.mode === 'overview') { st.x = ov.t[0]; st.z = ov.t[2]; } startDrive(); } }
@@ -1391,7 +1505,7 @@ function frame() {
 }
 renderer.setAnimationLoop(() => { if (!paused) frame(); });
 document.addEventListener('visibilitychange', () => { paused = document.hidden; });
-window.__rooms3d = { get units() { return campUnits; }, get signs() { return signSpots; }, get lamps() { return streetLamps.length; }, carS, startDrive, stopDrive, get ov() { return ov; }, zoomTo, get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
+window.__rooms3d = { get nav() { return nav; }, get dest() { return campDest; }, startRoute, get units() { return campUnits; }, get signs() { return signSpots; }, get lamps() { return streetLamps.length; }, carS, startDrive, stopDrive, get ov() { return ov; }, zoomTo, get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
 
 await build(keyFromHash()); setMode('walk');
 $('#load').hidden = true;

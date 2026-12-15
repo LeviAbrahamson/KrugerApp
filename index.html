@@ -82,7 +82,11 @@ h3 a,h3 button{font-size:13px;font-weight:500;color:var(--p);background:none;bor
 .li .t{flex:1}
 .li b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .li small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
-.v3d-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--p);text-decoration:none}
+.v3d-link{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--p);text-decoration:none;box-shadow:0 2px 6px #0002}
+.v3d-banner{display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,var(--p),#3d6b4a 60%,var(--s));box-shadow:0 6px 18px #0003}
+.v3d-banner b{display:block;font-size:16px}.v3d-banner small{display:block;font-size:13px;opacity:.9}
+.v3d-ic{font-size:26px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#ffffff26;flex:none}
+.v3d-go{margin-left:auto;font-size:26px;opacity:.9}
 a.btn.v3d{display:flex;text-align:center;text-decoration:none;margin-bottom:12px;box-sizing:border-box}
 .bell{position:relative}
 .badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#c62828;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
@@ -563,6 +567,7 @@ function home() {
   <section class="hero"><div class="row"><div><span>${t('Check-in')}</span><b>${esc(B.times.checkIn)}</b></div><div><span>${t('Check-out')}</span><b>${esc(B.times.checkOut)}</b></div></div>${status}</section>
   <h3>${t('Promotions')} <a href="#offers">${t('See all')}</a></h3>
   <div class="hs">${B.promos.slice(0, 3).map(promoCard).join('')}</div>
+  <a class="v3d-banner" href="rooms3d.html#${encodeURIComponent((B.rooms[0] || {}).name || 'bungalow')}"><span class="v3d-ic" aria-hidden="true">🧭</span><span><b>See the rooms in 3D</b><small>Walk through every room type, morning to night</small></span><span class="v3d-go" aria-hidden="true">›</span></a>
   <h3>${t('Quick access')}</h3>
   <div class="quick">
     <button data-go="navigate">${icon('nav')}${t('Directions')}</button>
@@ -693,6 +698,7 @@ function offers() {
   <section class="big"><span class="tag">${esc(B.bigOffer.tag)}</span><b>${esc(B.bigOffer.title)}</b><p>${esc(B.bigOffer.text)}</p><button class="btn" data-act="promo" data-v="${esc(B.bigOffer.title)}">Book with this offer</button></section>
   <div class="list" style="margin-top:12px">${B.promos.map(p => `<div class="li"><div class="t"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small>${p.slots ? `<small style="color:var(--ink);font-weight:600">${esc(nextSlot(p))}</small>` : ''}</div><button class="btn" data-act="promo" data-v="${esc(p.title)}">${esc(p.cta)}</button></div>`).join('')}</div>
   <h3>${t('Choose your room')}</h3>
+  <a class="v3d-banner" href="rooms3d.html#${encodeURIComponent((B.rooms[0] || {}).name || 'bungalow')}"><span class="v3d-ic" aria-hidden="true">🧭</span><span><b>See the rooms in 3D</b><small>Walk through every room type, morning to night</small></span><span class="v3d-go" aria-hidden="true">›</span></a>
   <div class="chips">${B.amenities.map(a => `<button data-chip="${esc(a)}" aria-pressed="${S.filters.has(a)}">${esc(a)}</button>`).join('')}</div>
   <div class="card" style="font-size:14px;margin-bottom:10px"><b>${esc(sea)} season rates today.</b> Peak: 9 Dec to 12 Jan and 19 Mar to 31 Oct. Normal: the rest of the year.</div>
   <div class="list">${rooms.length ? rooms.map(r => `<div class="li">${pic('room-' + r.name, 'room', 'sw')}<div class="t"><b>${esc(r.name)}</b><small>${esc(r.tags.join(' · '))} · Sleeps ${r.sleeps} · own Wi-Fi</small><small>Normal ${rands(r.normal)} · Peak ${rands(r.peak)}</small><a class="v3d-link" href="rooms3d.html#${encodeURIComponent(r.name)}">🧭 View in 3D</a></div><button class="btn" data-act="room" data-v="${esc(r.name)}"><span class="price">${rands(rate(r, now))}</span>/night</button></div>`).join('') : '<p class="empty">No room has all of those. Remove a filter.</p>'}</div>
@@ -901,7 +907,7 @@ function sheet(title, html) {
 }
 function openRoom(name) {
   S.room = name; if (!S.arrive) S.arrive = ymd(new Date());
-  sheet(name, `<a class="btn w v3d" href="rooms3d.html#${encodeURIComponent(name)}">🧭 View room in 3D</a><label class="fld"><span>Arrive</span><input type="date" id="qArr" value="${S.arrive}"></label><label class="fld"><span>Nights</span><select id="qN">${[1,2,3,4,5,6,7].map(n => `<option${n === S.nights ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="quote"></div><button class="btn pri w" data-act="payRoom">Continue to payment</button><p class="note">Payment is simulated in this prototype. The 3D view is a sample model of this room type.</p>`);
+  sheet(name, `<a class="btn w v3d acc" href="rooms3d.html#${encodeURIComponent(name)}">🧭 View room in 3D</a><label class="fld"><span>Arrive</span><input type="date" id="qArr" value="${S.arrive}"></label><label class="fld"><span>Nights</span><select id="qN">${[1,2,3,4,5,6,7].map(n => `<option${n === S.nights ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="quote"></div><button class="btn pri w" data-act="payRoom">Continue to payment</button><p class="note">Payment is simulated in this prototype. The 3D view is a sample model of this room type.</p>`);
   quote();
 }
 function closeSheet() { $('#sheet').hidden = true; if (lastFocus) lastFocus.focus(); }

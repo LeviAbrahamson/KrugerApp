@@ -36,6 +36,9 @@
   .br { position:fixed; z-index:2; right:calc(14px + env(safe-area-inset-right)); bottom:calc(22px + env(safe-area-inset-bottom));
     display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .br .chip { padding:10px 14px; font-size:14px; }
+  #angles { position:fixed; z-index:2; left:calc(12px + env(safe-area-inset-left)); bottom:calc(22px + env(safe-area-inset-bottom)); display:flex; flex-wrap:wrap; gap:6px; max-width:calc(100% - 150px); }
+  #angles[hidden] { display:none; }
+  #angles .chip { padding:10px 12px; font-size:14px; }
   #info { position:fixed; z-index:3; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom));
     width:min(420px, calc(100% - 24px)); box-sizing:border-box; background:#fbf7ef; color:#2b241a; border-radius:16px; padding:14px 16px 16px;
     box-shadow:0 10px 40px #0009; max-height:70vh; overflow:auto; touch-action:pan-y; -webkit-user-select:text; user-select:text; }
@@ -74,6 +77,10 @@
   <div class="row" id="spots" role="toolbar" aria-label="Go to"><span class="lbl">Go to</span></div>
 </div>
 <div id="joy" aria-hidden="true"><div id="knob"></div><span>Walk</span></div>
+<div id="angles" role="toolbar" aria-label="View angle" hidden>
+  <button class="chip" data-ang="top">⬆ Top</button><button class="chip" data-ang="angled">◢ Angled</button><button class="chip" data-ang="side">▭ Side</button>
+  <button class="chip" data-rot="1" aria-label="Turn left">⟲</button><button class="chip" data-rot="-1" aria-label="Turn right">⟳</button>
+</div>
 <div class="br">
   <button class="chip" id="viewBtn" aria-pressed="false">⬚ Overview</button>
 </div>
@@ -897,7 +904,7 @@ function fillInfo() {
 }
 
 /* ---------- walking, looking and the overview ---------- */
-const st = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, mode: 'walk', th: .7, ph: .95, keys: {}, jx: 0, jy: 0 };
+const st = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, mode: 'walk', th: .7, ph: .95, thG: .7, phG: .95, keys: {}, jx: 0, jy: 0 };
 const EYE = 1.6, RAD = .26;
 function groundAt(x, z) { let y = 0; const p = { x, z }; for (const f of floors) { const v = f(p); if (v != null && v > y) y = v; } return y; }
 function collide() {
@@ -930,9 +937,9 @@ function setMode(m) {
   st.mode = m; roofsVisible();
   $('#viewBtn').textContent = m === 'walk' ? '⬚ Overview' : '🚶 Walk';
   $('#viewBtn').setAttribute('aria-pressed', m !== 'walk');
-  $('#joy').style.visibility = m === 'walk' ? '' : 'hidden';
-  if (m !== 'walk') { ov.t = [...center]; ov.d = ov.home * 1.25; zoomHome(); }
-  hint(m === 'walk' ? (coarse ? 'Drag to look around.<br>Use the circle to walk.' : 'Drag to look around.<br>Walk with W A S D or the arrow keys.') : (coarse ? 'Tap a room to zoom in.<br>Pinch to zoom, drag with two fingers to move.' : 'Click a room to zoom in.<br>Scroll to zoom, right-drag or Shift-drag to move.'));
+  $('#joy').style.visibility = m === 'walk' ? '' : 'hidden'; $('#angles').hidden = m === 'walk';
+  if (m !== 'walk') { ov.t = [...center]; ov.d = ov.home * 1.25; zoomHome(); st.thG = st.th; st.phG = st.ph = .95; }
+  hint(m === 'walk' ? (coarse ? 'Drag to look around.<br>Use the circle to walk.' : 'Drag to look around.<br>Walk with W A S D or the arrow keys.') : (coarse ? 'Tap a room to zoom in. Drag to turn,<br>pinch to zoom, two fingers to move.' : 'Click a room to zoom in.<br>Scroll to zoom, right-drag or Shift-drag to move.'));
 }
 let hintT; function hint(html) { const h = $('#hint'); h.innerHTML = html; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 2600); }
 
@@ -962,7 +969,7 @@ canvas.addEventListener('pointermove', e => {
   const k = e.pointerType === 'touch' ? .0058 : .0045;
   if (st.mode === 'walk') { st.yaw += dx * k; st.pitch = Math.max(-1.25, Math.min(1.25, st.pitch + dy * k)); }
   else if (p.btn === 2 || p.shift) pan(dx, dy);
-  else { st.th -= dx * .008; st.ph = Math.max(.12, Math.min(1.4, st.ph - dy * .006)); }
+  else { st.th -= dx * .008; st.ph = Math.max(.02, Math.min(1.4, st.ph - dy * .006)); st.thG = st.th; st.phG = st.ph; }
 });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.3), hitP = new THREE.Vector3();
 const up = e => {
@@ -993,7 +1000,9 @@ document.addEventListener('click', e => {
   if (b.dataset.k) { if (location.hash.slice(1) !== b.dataset.k) history.replaceState(null, '', '#' + b.dataset.k); build(b.dataset.k); setMode('walk'); }
   else if (b.dataset.mood) { mood = b.dataset.mood; lampsOn = MOODS[mood].lamps > 0; applyMood(); }
   else if (b.id === 'lampBtn') { lampsOn = !lampsOn; applyLamps(); }
-  else if (b.dataset.spot) { const p = spots[+b.dataset.spot]; if (st.mode !== 'walk') { zoomTo(p[1], p[2], 4.5); return; } st.x = p[1]; st.z = p[2]; st.yaw = p[3]; st.pitch = -.08; collide(); }
+  else if (b.dataset.spot) { const p = spots[+b.dataset.spot]; if (st.mode !== 'walk') { zoomTo(p[1], p[2], 6); st.phG = .05; return; } st.x = p[1]; st.z = p[2]; st.yaw = p[3]; st.pitch = -.08; collide(); }
+  else if (b.dataset.ang) { st.phG = { top: .02, angled: .9, side: 1.2 }[b.dataset.ang]; if (b.dataset.ang === 'side') ov.goalD = Math.max(ov.goalD, 7); }
+  else if (b.dataset.rot) { st.thG += +b.dataset.rot * Math.PI / 4; }
   else if (b.id === 'allBtn') { if (st.mode === 'walk') setMode('overview'); zoomHome(); }
   else if (b.id === 'viewBtn') setMode(st.mode === 'walk' ? 'overview' : 'walk');
   else if (b.id === 'infoBtn') { const i = $('#info'); i.hidden = !i.hidden; }
@@ -1023,6 +1032,7 @@ function frame() {
     camera.position.set(st.x, st.y + EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0);
   } else {
     const f = Math.min(1, dt * 6), c = ov.t;
+    st.th += (st.thG - st.th) * f; st.ph += (st.phG - st.ph) * f;
     for (let i = 0; i < 3; i++) c[i] += (ov.goal[i] - c[i]) * f; ov.d += (ov.goalD - ov.d) * f;
     const d = ov.d;
     camera.position.set(c[0] + d * Math.sin(st.th) * Math.sin(st.ph), c[1] + d * Math.cos(st.ph), c[2] + d * Math.cos(st.th) * Math.sin(st.ph));

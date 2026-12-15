@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amberwood owner dashboard</title>
+<meta name="claude:search" content="Owner dashboard for Amberwood Bush Resort, a fictional South African bush resort, with sample data. It shows occupancy, revenue, arrivals and check-in, reservations to confirm, payments, offers, guest ratings and app use, and lets the owner confirm bookings, send each guest a link to their own booking, add offers, send notifications and edit the content of the matching guest app, which updates live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--p:#1f4a35;--a:#f0c27b;--hf:'Fraunces',Georgia,serif;--bf:'Inter',system-ui,sans-serif;
+--bg:light-dark(#f4f2ec,#111513);--card:light-dark(#fff,#1b211e);--ink:light-dark(#18201c,#eceee9);--mut:light-dark(#5b6760,#a2aca6);--line:light-dark(#e2ded3,#2b3330);--soft:light-dark(#ecebe3,#232a26);
+--ok:light-dark(#1d7a46,#5cc98c);--warn:light-dark(#9a6200,#f0b55a);--bad:light-dark(#b3261e,#f28b82);
+--c0:var(--p);--c1:light-dark(#6f8f7f,#8fb3a1);--c2:light-dark(#3b6fb6,#7aa7e6);--c3:light-dark(#c9783a,#e7a26c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--bf);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.top{background:var(--p);color:#fff;padding:18px clamp(16px,3vw,32px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;max-width:1280px;margin:0 auto}
+.top h1{font:600 clamp(26px,3.4vw,40px)/1.05 var(--hf);margin:4px 0 6px}
+.top p{margin:0;opacity:.85;max-width:70ch}
+.demo{display:inline-block;font-size:13px;background:rgba(255,255,255,.14);border-radius:8px;padding:2px 10px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--a);color:#1b1b1b;border-color:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px;font-weight:500}
+.top .btn{border-color:rgba(255,255,255,.3);background:transparent;color:#fff}
+.top .btn.pri{background:var(--a);color:#1b1b1b}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1280px;margin:14px auto 0;scrollbar-width:none}
+nav.tabs a{flex:none;color:#fff;opacity:.75;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px}
+nav.tabs a[aria-current=page]{opacity:1;background:var(--bg);color:var(--ink)}
+main{max-width:1280px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 48px;display:flex;flex-direction:column;gap:20px}
+h2{font:600 22px/1.2 var(--hf);margin:0}
+h3{font-size:15px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.take{font-size:17px;max-width:78ch;margin:0}
+.take b{font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi b{font:600 28px/1.15 var(--hf);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:13px}
+.chg{font-size:13px;font-variant-numeric:tabular-nums}.chg.good{color:var(--ok)}.chg.bad{color:var(--bad)}
+select,input[type=text],input[type=number],input[type=time],input[type=color],textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;min-height:40px;font-size:16px}
+textarea{width:100%;min-height:70px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:200px;padding-top:18px;border-bottom:1px solid var(--line);position:relative}
+.cols .c{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.cols .c i{display:block;width:100%}
+.cols .c.fut{opacity:.45}
+.cols .c em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--mut);white-space:nowrap}
+.xl{display:flex;gap:3px;font-size:11px;color:var(--mut)}.xl span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:6px 10px;align-items:center;font-size:13px}
+.hb .t{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .v{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.hb .v i{height:14px;border-radius:3px;background:var(--c0);display:block;flex:none}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:8px;padding:6px 10px;font-size:13px;z-index:20;white-space:pre-line}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:6px 10px 6px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;border-radius:99px;padding:0 9px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.warn{color:var(--warn);border-color:var(--warn)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+.fill{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--soft);vertical-align:middle;margin-right:6px;overflow:hidden}.fill i{display:block;height:100%;background:var(--c0)}
+.sub{display:flex;gap:6px;flex-wrap:wrap}
+.sub button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:38px}
+.sub button[aria-pressed=true]{background:var(--p);color:#fff;border-color:var(--p)}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.form label.w{grid-column:1/-1}
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.slots span{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:2px 4px 2px 8px}
+.slots button{border:0;background:none;color:var(--mut);min-height:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;max-width:90vw}
+.notice{border-left:4px solid var(--a)}
+details summary{cursor:pointer;color:var(--mut)}
+details ul{color:var(--mut);font-size:13px;line-height:1.6}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{nav.tabs,.top .acts{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div>
+      <span class="demo" id="demoNote">Loading…</span>
+      <h1 id="title">Owner dashboard</h1>
+      <p id="subtitle"></p>
+    </div>
+    <div class="acts">
+      <a class="btn pri" id="appLink" href="#" target="_blank" rel="noopener">Open the guest app</a>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+<main id="main"></main>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ============================================================
+   PROPERTY CONFIG. Same content as the matching guest app.
+   ============================================================ */
+const CFG = {
+ "id": "amberwood",
+ "prefix": "AW",
+ "appLiveDays": 165,
+ "otaRate": 0.15,
+ "demoNote": "Demo with sample data. Amberwood Bush Resort is fictional, modelled on Skukuza Rest Camp.",
+ "appUrl": "index.html",
+ "dataNote": "All bookings, guests, ratings and app use are made up in your browser for the demo. Rates and content match the Amberwood guest app. Room counts (81 units) and the channel mix are guesses.",
+ "channels": [
+  {
+   "name": "App (direct)",
+   "app": true,
+   "direct": true,
+   "w": 0,
+   "commission": 0
+  },
+  {
+   "name": "Phone / email",
+   "direct": true,
+   "w": 0.3,
+   "commission": 0
+  },
+  {
+   "name": "Booking.com",
+   "w": 0.45,
+   "commission": 0.15
+  },
+  {
+   "name": "LekkeSlaap",
+   "w": 0.25,
+   "commission": 0.15
+  }
+ ],
+ "sim": {
+  "normalF": 0.8,
+  "peakF": 1.1,
+  "weekendF": 1.2,
+  "meanNights": 2.6,
+  "nights": [
+   [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   [
+    10,
+    30,
+    28,
+    16,
+    10,
+    6
+   ]
+  ],
+  "lead": 35,
+  "holidays": [
+   [
+    "12-09",
+    "01-12"
+   ],
+   [
+    "03-27",
+    "04-08"
+   ],
+   [
+    "06-26",
+    "07-21"
+   ],
+   [
+    "09-25",
+    "10-05"
+   ]
+  ]
+ },
+ "content": {
+  "name": "Amberwood Bush Resort",
+  "short": "Amberwood",
+  "colors": {
+   "primary": "#1f4a35",
+   "accent": "#f0c27b"
+  },
+  "phone": "+27 13 000 0000",
+  "times": {
+   "checkIn": "14:00",
+   "checkOut": "10:00",
+   "luggage": "Reception holds bags from 07:00 until check-in."
+  },
+  "meals": [
+   [
+    "Breakfast",
+    "07:00",
+    "10:30"
+   ],
+   [
+    "Lunch",
+    "12:00",
+    "15:00"
+   ],
+   [
+    "Dinner",
+    "18:00",
+    "21:30"
+   ]
+  ],
+  "rules": [
+   "Camp gates close at sunset, times change by month",
+   "Do not feed animals, especially monkeys and baboons",
+   "Speed limit 50 km/h on tar, 40 km/h on gravel",
+   "Quiet hours 21:30 to 06:00",
+   "Braai only at the stands provided"
+  ],
+  "seasons": [
+   {
+    "name": "Peak",
+    "from": "12-09",
+    "to": "01-12"
+   },
+   {
+    "name": "Peak",
+    "from": "03-19",
+    "to": "10-31"
+   }
+  ],
+  "venues": [
+   {
+    "id": "rec",
+    "name": "Reception",
+    "type": "venue",
+    "hours": "07:00–19:00",
+    "blurb": "Check-in, bookings for drives and walks, luggage",
+    "menu": ""
+   },
+   {
+    "id": "rest",
+    "name": "Riverside Restaurant",
+    "type": "dining",
+    "hours": "07:00–21:30",
+    "blurb": "Breakfast, lunch and dinner on a deck over the river",
+    "menu": "Grills, bobotie, line fish, vegetarian curry, malva pudding"
+   },
+   {
+    "id": "deli",
+    "name": "Station Bar & Deli",
+    "type": "dining",
+    "hours": "08:00–21:00",
+    "blurb": "Coffee, ice cream, pizzas, bar, kids zone",
+    "menu": ""
+   },
+   {
+    "id": "braai",
+    "name": "Communal braai & kitchens",
+    "type": "dining",
+    "hours": "24 hours",
+    "blurb": "Shared braai stands, hot water and sinks",
+    "menu": ""
+   },
+   {
+    "id": "shop",
+    "name": "Shop & grocery",
+    "type": "venue",
+    "hours": "07:00–19:30",
+    "blurb": "Groceries, firewood, curios, maps",
+    "menu": ""
+   },
+   {
+    "id": "pool",
+    "name": "Main pool",
+    "type": "venue",
+    "hours": "07:00–19:00",
+    "blurb": "Residents only, no lifeguard",
+    "menu": ""
+   },
+   {
+    "id": "pool2",
+    "name": "Family pool",
+    "type": "venue",
+    "hours": "07:00–19:00",
+    "blurb": "Shallow end for children",
+    "menu": ""
+   },
+   {
+    "id": "mus",
+    "name": "Museum & library",
+    "type": "venue",
+    "hours": "08:00–16:00",
+    "blurb": "History of the park and its first warden",
+    "menu": ""
+   },
+   {
+    "id": "amph",
+    "name": "Amphitheatre",
+    "type": "venue",
+    "hours": "Wildlife films at dusk",
+    "blurb": "Outdoor screenings",
+    "menu": ""
+   },
+   {
+    "id": "conf",
+    "name": "Conference auditorium",
+    "type": "venue",
+    "hours": "08:00–18:00",
+    "blurb": "Auditorium and meeting rooms",
+    "menu": ""
+   },
+   {
+    "id": "spa",
+    "name": "Spa",
+    "type": "venue",
+    "hours": "09:00–18:00",
+    "blurb": "Massages and treatments",
+    "menu": ""
+   },
+   {
+    "id": "aid",
+    "name": "First aid",
+    "type": "venue",
+    "hours": "24 hours via reception",
+    "blurb": "Basic first aid, nurse on call",
+    "menu": ""
+   },
+   {
+    "id": "fuel",
+    "name": "Petrol station",
+    "type": "venue",
+    "hours": "06:00–19:00",
+    "blurb": "Fuel, tyre pressure, car wash",
+    "menu": ""
+   },
+   {
+    "id": "camp",
+    "name": "Campsite",
+    "type": "venue",
+    "hours": "24 hours",
+    "blurb": "Caravan and tent stands with power",
+    "menu": ""
+   },
+   {
+    "id": "walk",
+    "name": "Riverside walkway lookout",
+    "type": "venue",
+    "hours": "Daylight",
+    "blurb": "Look out for hippos and elephants",
+    "menu": ""
+   }
+  ],
+  "promos": [
+   {
+    "title": "Sunset game drive",
+    "tag": "ADD-ON",
+    "sub": "Daily · 3 hours",
+    "price": 550,
+    "per": "person",
+    "slots": [
+     "16:00",
+     "16:30",
+     "17:00"
+    ],
+    "cap": 10,
+    "unit": "seats",
+    "stay": false,
+    "code": "",
+    "live": true,
+    "fill": 0.75
+   },
+   {
+    "title": "Normal-season getaway",
+    "tag": "STAY 3, PAY 2",
+    "sub": "Sun–Thu, 13 Jan to 18 Mar",
+    "price": 0,
+    "per": "",
+    "stay": true,
+    "code": "",
+    "live": true
+   },
+   {
+    "title": "Couples spa massage",
+    "tag": "20% OFF",
+    "sub": "Weekdays · until 20 Dec · 60 min",
+    "price": 1200,
+    "per": "booking",
+    "slots": [
+     "09:00",
+     "10:30",
+     "12:00",
+     "14:00",
+     "15:30",
+     "17:00"
+    ],
+    "cap": 2,
+    "unit": "rooms",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "stay": false,
+    "code": "",
+    "live": true,
+    "fill": 0.55
+   },
+   {
+    "title": "Kids eat free this festive season",
+    "tag": "FESTIVE",
+    "sub": "9 Dec–12 Jan · Riverside Restaurant · code FESTIVEKIDS",
+    "price": 0,
+    "per": "",
+    "stay": false,
+    "code": "FESTIVEKIDS",
+    "live": true
+   },
+   {
+    "title": "Off-peak camping",
+    "tag": "FROM R423",
+    "sub": "From R423 a night · 13 Jan to 18 Mar",
+    "price": 0,
+    "per": "",
+    "stay": true,
+    "code": "",
+    "live": true
+   },
+   {
+    "title": "Morning bush walk",
+    "tag": "ADD-ON",
+    "sub": "With armed rangers · 3 hours",
+    "price": 650,
+    "per": "person",
+    "slots": [
+     "05:00",
+     "05:30"
+    ],
+    "cap": 8,
+    "unit": "places",
+    "stay": false,
+    "code": "",
+    "live": true,
+    "fill": 0.5
+   }
+  ],
+  "payments": {
+   "provider": "PayFast",
+   "deposit": 50,
+   "policy": "Free cancellation up to 7 days before arrival. After that the deposit is kept. Sample wording."
+  },
+  "notice": "",
+  "codeName": "Gate code",
+  "rooms": [
+   {
+    "name": "Riverside Bungalow 9",
+    "type": "Riverside bungalow",
+    "units": 8,
+    "unitLabel": "Riverside Bungalow #",
+    "occ": 0.78,
+    "sleeps": 2,
+    "normal": 3103,
+    "peak": 4030,
+    "wifi": "Amberwood-Riverside9",
+    "live": true
+   },
+   {
+    "name": "Bungalow 14",
+    "type": "Bungalow",
+    "units": 16,
+    "unitLabel": "Bungalow #",
+    "occ": 0.7,
+    "sleeps": 2,
+    "normal": 2220,
+    "peak": 2890,
+    "wifi": "Amberwood-Bungalow14",
+    "live": true
+   },
+   {
+    "name": "Accessible Bungalow 52",
+    "type": "Accessible bungalow",
+    "units": 2,
+    "unitLabel": "Accessible Bungalow #",
+    "occ": 0.55,
+    "sleeps": 2,
+    "normal": 2220,
+    "peak": 2890,
+    "wifi": "Amberwood-Bungalow52",
+    "live": true
+   },
+   {
+    "name": "Guest Cottage 3",
+    "type": "Guest cottage",
+    "units": 4,
+    "unitLabel": "Guest Cottage #",
+    "occ": 0.6,
+    "sleeps": 6,
+    "normal": 3973,
+    "peak": 5160,
+    "wifi": "Amberwood-Cottage3",
+    "live": true
+   },
+   {
+    "name": "Guest House 1",
+    "type": "Guest house",
+    "units": 1,
+    "unitLabel": "Guest House 1",
+    "occ": 0.4,
+    "sleeps": 8,
+    "normal": 10317,
+    "peak": 13410,
+    "wifi": "Amberwood-GuestHouse1",
+    "live": true
+   },
+   {
+    "name": "Safari Tent 31",
+    "type": "Safari tent",
+    "units": 10,
+    "unitLabel": "Safari Tent #",
+    "occ": 0.6,
+    "sleeps": 2,
+    "normal": 1008,
+    "peak": 1310,
+    "wifi": "Amberwood-Tent31",
+    "live": true
+   },
+   {
+    "name": "Campsite 104",
+    "type": "Campsite",
+    "units": 40,
+    "unitLabel": "Campsite #",
+    "occ": 0.55,
+    "sleeps": 6,
+    "normal": 423,
+    "peak": 551,
+    "wifi": "Amberwood-Camp104",
+    "live": true
+   }
+  ]
+ },
+ "ratingBase": {
+  "_": 4.4,
+  "Campsite": 3.9,
+  "Safari tent": 4.2
+ },
+ "topics": [
+  [
+   "Hot water",
+   "No hot water in the ablution block in the morning.",
+   3
+  ],
+  [
+   "Wi-Fi",
+   "Wi-Fi dropped in the evenings.",
+   3
+  ],
+  [
+   "Restaurant",
+   "Restaurant was full on our first night.",
+   2
+  ],
+  [
+   "Cleanliness",
+   "Unit wasn't clean when we arrived.",
+   2
+  ],
+  [
+   "Noise",
+   "Neighbours were noisy late at night.",
+   1
+  ]
+ ],
+ "praise": [
+  "Loved the map and meal times in the app.",
+  "Gate code on my phone made arrival easy.",
+  "Sunset drive was the highlight.",
+  "Spotless bungalow and friendly staff.",
+  "Booking the spa in the app was simple.",
+  "Great sightings, thanks for the alerts.",
+  "Kids loved the family pool."
+ ],
+ "screens": [
+  [
+   "My stay (gate code, Wi-Fi)",
+   3.9
+  ],
+  [
+   "Map and directions",
+   3.1
+  ],
+  [
+   "Dining",
+   2.4
+  ],
+  [
+   "Notifications",
+   2.2
+  ],
+  [
+   "Game drives",
+   1.8
+  ],
+  [
+   "Offers",
+   1.3
+  ]
+ ],
+ "ncats": [
+  [
+   "dining",
+   "Dining",
+   3,
+   0.58
+  ],
+  [
+   "times",
+   "Times",
+   2,
+   0.41
+  ],
+  [
+   "sightings",
+   "Sightings",
+   2.5,
+   0.72
+  ],
+  [
+   "reminders",
+   "Reminders",
+   1.5,
+   0.66
+  ],
+  [
+   "requests",
+   "Requests",
+   0.6,
+   0.88
+  ]
+ ],
+ "sampleNote": [
+  "Elephants at the river lookout",
+  "A breeding herd is drinking below the riverside walkway right now."
+ ],
+ "names": {
+  "first": [
+   "Thandi",
+   "Pieter",
+   "Tessa",
+   "Kagiso",
+   "Marius",
+   "Sipho",
+   "Naledi",
+   "Zanele",
+   "Ruan",
+   "Musa",
+   "Anke",
+   "Jabu",
+   "Elna",
+   "Nomsa",
+   "Lerato",
+   "David",
+   "Hennie",
+   "Johan",
+   "Ayesha",
+   "Lindiwe",
+   "Mia",
+   "Chris",
+   "Bongani",
+   "Ilse",
+   "Ravi",
+   "Busi",
+   "Karabo",
+   "Liezl",
+   "Themba",
+   "Priya"
+  ],
+  "last": [
+   "van Wyk",
+   "Sithole",
+   "Zulu",
+   "Nkosi",
+   "Molefe",
+   "Patel",
+   "Smith",
+   "Mahlangu",
+   "du Plessis",
+   "Jacobs",
+   "Khumalo",
+   "Pretorius",
+   "Ndlovu",
+   "Venter",
+   "Steyn",
+   "Botha",
+   "Dlamini",
+   "Naidoo",
+   "Moosa",
+   "Mokoena",
+   "Govender",
+   "Pillay"
+  ]
+ },
+ "shareUrl": "https://claude.ai/artifact/7pArSrU5t8seLF2f6V1dpv",
+ // Shared database only inside the Claude artifact. On any other host (GitHub Pages) edits stay in this browser.
+ "db": typeof claude !== 'undefined' && !!claude.use
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const KEY = 'owner-dash-' + CFG.id;
+const num = n => Math.round(n).toLocaleString('en-ZA');
+const R = n => 'R' + num(n);
+const Rs = n => Math.abs(n) >= 1e6 ? 'R' + (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'm' : Math.abs(n) >= 1e5 ? 'R' + Math.round(n / 1e3) + 'k' : R(n);
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const r1 = v => Math.round(v * 10) / 10;
+const ds = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const add = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+const diff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const fDay = s => pd(s).toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short' });
+const fMon = m => pd(m + '-01').toLocaleDateString('en-ZA', { month: 'short' }) + (m.endsWith('-01') ? ' ' + m.slice(2, 4) : '');
+const TODAY = ds(new Date());
+const fMD = md => new Date(2026, +md.slice(0, 2) - 1, +md.slice(3)).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
+const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); };
+
+/* ---------- owner content (edits kept in this browser) ---------- */
+const clone = o => JSON.parse(JSON.stringify(o));
+let C = Object.assign(clone(CFG.content), CFG.db ? {} : store.get(KEY + '-content') || {});
+// Shared database: only when this dashboard is published beside its guest app (CFG.db). Otherwise edits stay in this browser.
+let DB = null, READY = !CFG.db, wq = Promise.resolve();
+const put = (path, data) => { const body = JSON.parse(JSON.stringify(data)); wq = wq.then(() => DB.doc(path).set(body)).catch(e => toast(e && e.code === 'invalid_argument' ? 'Only the owner can change this.' : e && e.code === 'quota_exceeded' ? 'The database is full. Remove old bookings first.' : 'Could not save. Check your connection and try again.')); return wq; };
+const saveC = () => { if (DB) { put('pub/content', C); toast('Saved. Guests see this in the app now.'); } else { store.set(KEY + '-content', C); toast('Saved in this browser.'); } };
+
+/* ---------- sample data, made up in the browser ---------- */
+function rng(seed) { let a = 0; for (const ch of seed) a = (a * 31 + ch.charCodeAt(0)) | 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = rng(CFG.id + TODAY);
+const pick = (arr, w) => { if (!w) return arr[Math.floor(rnd() * arr.length)]; let s = w.reduce((a, b) => a + b, 0), x = rnd() * s; for (let i = 0; i < arr.length; i++) { x -= w[i]; if (x < 0) return arr[i]; } return arr[arr.length - 1]; };
+const inRange = (md, f, t) => f <= t ? md >= f && md <= t : md >= f || md <= t;
+const seasonOf = s => { const md = s.slice(5); const x = (C.seasons || []).find(z => inRange(md, z.from, z.to)); return x ? x.name : 'Normal'; };
+const LAUNCH = add(TODAY, -CFG.appLiveDays);
+const S = CFG.sim;
+
+const BK = [];
+(() => {
+  const start = add(TODAY, -400), end = add(TODAY, 120);
+  let id = 0;
+  for (const room of CFG.content.rooms) {
+    for (let u = 1; u <= room.units; u++) {
+      let d = start;
+      while (d <= end) {
+        const dt = pd(d), wd = dt.getDay();
+        let p = room.occ * (seasonOf(d) === 'Normal' ? S.normalF : S.peakF);
+        if (wd === 5 || wd === 6) p *= S.weekendF;
+        if ((S.holidays || []).some(([f, t]) => inRange(d.slice(5), f, t))) p *= 1.15;
+        p = Math.min(p, .95);
+        const L = S.meanNights, q = p / (L * (1 - p) + p);
+        if (rnd() < q) {
+          const nights = pick(S.nights[0], S.nights[1]);
+          const lead = Math.floor(-Math.log(1 - rnd()) * S.lead) + 1;
+          const booked = add(d, -lead);
+          if (booked <= TODAY) {
+            const after = booked >= LAUNCH;
+            const months = after ? diff(LAUNCH, booked) / 30 : 0;
+            const appShare = after ? Math.min(.15 + .06 * months, .5) : 0;
+            const ch = pick(CFG.channels.map(c => c.name), CFG.channels.map(c => c.app ? appShare : (1 - appShare) * c.w));
+            let amount = 0;
+            for (let i = 0; i < nights; i++) { const n = add(d, i); amount += seasonOf(n) === 'Normal' ? room.normal : room.peak; }
+            const depart = add(d, nights), cancelled = rnd() < .04;
+            let status, paid;
+            if (cancelled) { status = 'Cancelled'; paid = 0; }
+            else if (depart <= TODAY) { status = 'Paid in full'; paid = amount; }
+            else if (d <= TODAY) { status = rnd() < .85 ? 'Paid in full' : 'Balance due'; paid = status === 'Paid in full' ? amount : amount / 2; }
+            else if ((diff(booked, TODAY) <= 3 && rnd() < .5) || rnd() < .07) { status = 'Deposit outstanding'; paid = 0; }
+            else { status = 'Deposit paid'; paid = amount / 2; }
+            if (!cancelled && d > TODAY && diff(booked, TODAY) <= 3 && rnd() < .1) { status = 'Awaiting confirmation'; paid = 0; }
+            const appEra = d >= LAUNCH, chObj = CFG.channels.find(c => c.name === ch);
+            const app = appEra && (chObj.app || rnd() < .45);
+            const b = { id: CFG.prefix + String(++id).padStart(5, '0'), booked, arrive: d, depart, nights, type: room.type || room.name, unit: room.units > 1 ? room.unitLabel.replace('#', u) : room.name, ch, amount, paid, balance: cancelled ? 0 : amount - paid, status, app, push: app && rnd() < .66, mkt: app && rnd() < .31, ci: '', eta: '', guest: '', promo: '' };
+            if (!cancelled && ((diff(TODAY, d) >= -1 && diff(TODAY, d) <= 14) || status === 'Awaiting confirmation')) b.guest = pick(CFG.names.first) + ' ' + pick(CFG.names.last);
+            if (!cancelled && d >= TODAY) {
+              const days = diff(TODAY, d);
+              if (app) { const r = rnd(); b.ci = r < (days <= 3 ? .55 : .25) ? 'ID verified' : r < (days <= 3 ? .8 : .45) ? 'Submitted' : 'Not started'; }
+              else b.ci = 'Not started';
+              if (b.ci !== 'Not started') b.eta = pick(['11:00', '12:30', '13:30', '14:00', '15:00', '16:30', '17:00']);
+            } else if (!cancelled && appEra) b.ci = app && rnd() < .72 ? 'Checked in online' : 'At reception';
+            const stayPromo = CFG.content.promos.filter(x => x.code || x.stay);
+            if (app && stayPromo.length && rnd() < .12) b.promo = pick(stayPromo).title;
+            BK.push(b);
+          }
+          d = add(d, nights);
+        } else d = add(d, 1);
+      }
+    }
+  }
+  BK.sort((a, b) => a.arrive < b.arrive ? -1 : 1);
+})();
+// Owner actions. A sample booking the owner acts on is copied into ACT.added (sample bookings are remade each day),
+// and its sample original is dropped by signature.
+let ACT = { bk: {}, added: [], drop: [] };
+const sig = b => [b.id, b.arrive, b.unit].join('|');
+const saveACT = () => DB ? put('owner/actions', ACT) : store.set(KEY + '-actions', ACT);
+function loadACT(a) {
+  ACT = Object.assign({ bk: {}, added: [], drop: [] }, a || {});
+  const drop = new Set(ACT.drop);
+  for (let i = BK.length - 1; i >= 0; i--) if (drop.has(sig(BK[i]))) BK.splice(i, 1);
+  for (const b of BK) { if (ACT.bk[b.id]) Object.assign(b, ACT.bk[b.id]); if (ACT.added.some(x => x.id === b.id)) b.id += 'x'; }
+  for (const a of ACT.added) BK.push(a);
+  BK.sort((a, b) => a.arrive < b.arrive ? -1 : 1);
+  reindex();
+}
+const setBK = (b, patch) => { const s0 = sig(b); Object.assign(b, patch); if (!ACT.added.includes(b)) { if (!/N\d+$/.test(b.id)) ACT.drop.push(s0); ACT.added.push(b); } saveACT(); reindex(); if (b.code) pushStay(b); };
+const counts = b => b.status !== 'Cancelled' && b.status !== 'Awaiting confirmation';
+let LIVE = [];
+const UNITS = CFG.content.rooms.reduce((s, r) => s + r.units, 0);
+
+// Nightly index: units sold and revenue per channel and per room type
+const NIGHT = new Map();
+function reindex() { LIVE = BK.filter(counts); NIGHT.clear();
+for (const b of LIVE) { const per = b.amount / b.nights; for (let i = 0; i < b.nights; i++) { const n = add(b.arrive, i); let o = NIGHT.get(n); if (!o) NIGHT.set(n, o = { sold: 0, rev: 0, ch: {}, type: {}, typeRev: {} }); o.sold++; o.rev += per; o.ch[b.ch] = (o.ch[b.ch] || 0) + per; o.type[b.type] = (o.type[b.type] || 0) + 1; o.typeRev[b.type] = (o.typeRev[b.type] || 0) + per; } } }
+reindex();
+function stats(from, to, type) {
+  let sold = 0, rev = 0; const ch = {};
+  for (let d = from; d < to; d = add(d, 1)) { const o = NIGHT.get(d); if (!o) continue; if (type) { sold += o.type[type] || 0; rev += o.typeRev[type] || 0; } else { sold += o.sold; rev += o.rev; for (const k in o.ch) ch[k] = (ch[k] || 0) + o.ch[k]; } }
+  const units = type ? CFG.content.rooms.find(r => (r.type || r.name) === type).units : UNITS, avail = units * diff(from, to);
+  const app = CFG.channels.filter(c => c.app).reduce((s, c) => s + (ch[c.name] || 0), 0);
+  const direct = CFG.channels.filter(c => c.direct).reduce((s, c) => s + (ch[c.name] || 0), 0);
+  const ota = CFG.channels.filter(c => !c.direct).reduce((s, c) => s + (ch[c.name] || 0) * c.commission, 0);
+  const saved = app * CFG.otaRate;
+  return { sold, rev, avail, occ: avail ? sold / avail : 0, adr: sold ? rev / sold : 0, revpar: avail ? rev / avail : 0, app, direct, ota, saved, ch };
+}
+
+// Ratings, offers, app use, notifications (sample)
+const FB = [];
+for (const b of LIVE) {
+  if (!b.app || b.depart > TODAY || rnd() > .34) continue;
+  const base = (CFG.ratingBase[b.type] ?? CFG.ratingBase._);
+  let g = 0; for (let i = 0; i < 6; i++) g += rnd(); g = (g - 3) * .85 * 1.41;
+  const rating = Math.max(1, Math.min(5, Math.round(base + g)));
+  const low = rating <= 3, topic = low ? pick(CFG.topics.map(t => t[0]), CFG.topics.map(t => t[2])) : '';
+  const comment = low ? CFG.topics.find(t => t[0] === topic)[1] : pick(CFG.praise);
+  const recent = diff(b.depart, TODAY) <= 4;
+  FB.push({ id: 'F' + b.id.slice(CFG.prefix.length), date: b.depart, booking: b.id, guest: b.guest || pick(CFG.names.first) + ' ' + pick(CFG.names.last).charAt(0) + '.', type: b.type, rating, topic, comment, google: rnd() < (low ? .12 : .48), replied: !recent && rnd() < (low ? .6 : .2) ? 'Thank you for staying with us.' : '' });
+}
+FB.sort((a, b) => a.date < b.date ? 1 : -1);
+
+const SLOTS = [];
+for (let d = add(TODAY, -27); d <= add(TODAY, 14); d = add(d, 1)) {
+  const wd = pd(d).getDay();
+  for (const o of CFG.content.promos) {
+    if (!o.slots) continue;
+    if (o.days && !o.days.includes(wd)) continue;
+    for (const s of o.slots) {
+      let f = (o.fill || .6) * (wd >= 5 || wd === 0 ? 1.15 : 1);
+      if (d > TODAY) f *= Math.max(.15, 1 - diff(TODAY, d) / 12);
+      let k = 0; for (let i = 0; i < o.cap; i++) if (rnd() < Math.min(f, 1)) k++;
+      SLOTS.push({ date: d, offer: o.title, start: s, places: o.cap, taken: k, price: o.price || 0, per: o.per });
+    }
+  }
+}
+const NCATS = CFG.ncats;
+const SENT = CFG.db ? [] : store.get(KEY + '-sent') || [];
+const saveSENT = () => DB ? put('pub/notes', { list: SENT.slice(0, 30) }) : store.set(KEY + '-sent', SENT.slice(0, 50));
+
+/* ---------- guest booking links (a private code per booking; guests can only read their own) ---------- */
+const CODECH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rnd32 = n => { const a = new Uint32Array(n); crypto.getRandomValues(a); return [...a]; };
+const newCode = () => rnd32(8).map(n => CODECH[n % CODECH.length]).join('');
+const fmtCode = c => String(c).replace(/^(.{4})(.+)$/, '$1-$2');
+const guestLink = code => (CFG.db && CFG.shareUrl ? CFG.shareUrl : new URL(CFG.appUrl, location.href).href.split('#')[0]) + '#stay-' + code;
+const stayDoc = b => ({ ref: b.id, first: String(b.guest || 'Guest').split(' ')[0], unit: b.unit, type: b.type, arrive: b.arrive, depart: b.depart, nights: b.nights, status: b.status, amount: Math.round(b.amount), paid: Math.round(b.paid), deposit: C.payments.deposit, wifi: ((C.rooms.find(r => (r.type || r.name) === b.type) || {}).wifi) || '', gate: b.gate || '', updated: Date.now() });
+const pushStay = b => { if (DB && b.code) put('stays/' + b.code + '/s/info', stayDoc(b)); };
+function linkFor(b) {
+  if (!DB) return toast('Guest links need the shared database.');
+  if (!b.code) setBK(b, { code: newCode(), gate: String(100000 + rnd32(1)[0] % 900000) }); else pushStay(b);
+  ST.link = b.id;
+}
+
+const roomOf = t => C.rooms.find(r => (r.type || r.name) === t) || CFG.content.rooms.find(r => (r.type || r.name) === t);
+const unitsOf = t => (CFG.content.rooms.find(r => (r.type || r.name) === t) || {}).units || 0;
+function freeUnits(type, arrive, nights, skipId) {
+  let min = Infinity;
+  for (let i = 0; i < nights; i++) { const d = add(arrive, i); const used = LIVE.filter(b => b.type === type && b.id !== skipId && b.arrive <= d && b.depart > d).length; min = Math.min(min, unitsOf(type) - used); }
+  return min;
+}
+const priceFor = (type, arrive, nights) => { const r = roomOf(type); let s = 0; for (let i = 0; i < nights; i++) s += seasonOf(add(arrive, i)) === 'Normal' ? +r.normal : +r.peak; return s; };
+const pickUnit = (type, arrive, nights) => { const r = CFG.content.rooms.find(x => (x.type || x.name) === type); if (r.units === 1) return r.name; for (let u = 1; u <= r.units; u++) { const name = r.unitLabel.replace('#', u); if (!LIVE.some(b => b.unit === name && b.arrive < add(arrive, nights) && b.depart > arrive)) return name; } return r.unitLabel.replace('#', 1); };
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
+document.addEventListener('pointermove', e => { if (tip.hidden) return; const w = tip.offsetWidth; tip.style.left = Math.min(e.clientX + 12, innerWidth - w - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+
+/* ---------- state ---------- */
+const ST = Object.assign({ period: '30', day: TODAY, csub: 'rooms' }, store.get(KEY + '-ui') || {});
+const saveUI = () => store.set(KEY + '-ui', { period: ST.period, csub: ST.csub });
+const TABS = [['overview', 'Overview'], ['reservations', 'Reservations'], ['arrivals', 'Arrivals and check-in'], ['payments', 'Payments'], ['offers', 'Offers and slots'], ['guests', 'Guest feedback'], ['app', 'App and notifications'], ['content', 'Edit app content']];
+const PERIODS = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['ytd', 'Year to date']];
+const win = () => { if (ST.period === 'ytd') return { from: TODAY.slice(0, 4) + '-01-01', to: TODAY, prev: null }; const n = +ST.period, from = add(TODAY, -n); return { from, to: TODAY, prev: [add(from, -n), from] }; };
+const plabel = () => ({ '7': 'the last 7 days', '30': 'the last 30 days', '90': 'the last 90 days', ytd: 'the year to date' })[ST.period];
+const periodSel = () => `<label class="mut">Period <select id="period">${PERIODS.map(([v, l]) => `<option value="${v}"${v === ST.period ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+const chg = (v, unit, goodUp = true) => v == null ? '<span class="chg">No earlier period to compare</span>' : `<span class="chg ${v === 0 ? '' : (v > 0) === goodUp ? 'good' : 'bad'}">${v > 0 ? '+' : ''}${r1(v)}${unit} on the period before</span>`;
+const kpi = (l, v, extra = '') => `<div class="card kpi"><span class="l">${l}</span><b>${v}</b>${extra}</div>`;
+const hbars = (rows, fmt, color) => { const mx = Math.max(1, ...rows.map(r => r[1])); return `<div class="hb">${rows.map(([t, v, tipx]) => `<span class="t" title="${esc(t)}">${esc(t)}</span><span class="v" data-tip="${esc(tipx || t + ': ' + fmt(v))}"><i style="width:${(v / mx) * 75}%;${color ? 'background:' + color : ''}"></i>${fmt(v)}</span>`).join('')}</div>`; };
+const pill = (t, k) => `<span class="pill ${k || ''}">${esc(t)}</span>`;
+const ciPill = c => pill(c, c === 'ID verified' || c === 'Checked in online' ? 'ok' : c === 'Submitted' ? 'warn' : '');
+const payPill = s => pill(s, s === 'Deposit outstanding' || s === 'Balance due' ? 'bad' : s === 'Paid in full' ? 'ok' : s === 'Awaiting confirmation' ? 'warn' : '');
+
+/* ---------- views ---------- */
+function months() { const out = []; const d = pd(TODAY); d.setDate(1); d.setMonth(d.getMonth() - 11); for (let i = 0; i < 15; i++) { out.push(ds(d).slice(0, 7)); d.setMonth(d.getMonth() + 1); } return out; }
+function monthStats(m) { const from = m + '-01', d = pd(from); d.setMonth(d.getMonth() + 1); return stats(from, ds(d)); }
+
+function vOverview() {
+  const w = win(), s = stats(w.from, w.to), q = w.prev ? stats(...w.prev) : null;
+  const cp = (a, b) => q && b ? (a / b - 1) * 100 : null, pts = (a, b) => q ? (a - b) * 100 : null;
+  const inHouse = LIVE.filter(b => b.arrive <= TODAY && b.depart > TODAY).length;
+  const arrT = LIVE.filter(b => b.arrive === TODAY).length, depT = LIVE.filter(b => b.depart === TODAY).length;
+  const ms = months(), cur = TODAY.slice(0, 7), M = ms.map(m => ({ m, s: monthStats(m) }));
+  const maxRev = Math.max(...M.map(x => x.s.rev));
+  const chs = CFG.channels;
+  const types = CFG.content.rooms.map(r => { const tn = r.type || r.name, t = stats(w.from, w.to, tn); return [tn, r1(t.occ * 100), `${tn}\n${r.units} units\nOccupancy ${r1(t.occ * 100)}%\nADR ${R(t.adr)}\nRevenue ${R(t.rev)}`]; }).sort((a, b) => b[1] - a[1]);
+  const stride = ms.length > 10 && innerWidth < 700 ? 3 : 1;
+  return `
+  <div class="bar"><h2>How ${esc(C.short)} is doing</h2>${periodSel()}</div>
+  <p class="take">In ${plabel()}, occupancy was <b>${r1(s.occ * 100)}%</b>${q ? ` (<b>${(s.occ - q.occ) >= 0 ? '+' : ''}${r1((s.occ - q.occ) * 100)}</b> pts on the period before)` : ''}, and guests booked <b>${pct(s.app, s.rev)}%</b> of room revenue in the app, saving about <b>${R(s.saved)}</b> in platform commission.</p>
+  <div class="grid">
+    ${kpi('Occupancy', r1(s.occ * 100) + '%', chg(pts(s.occ, q?.occ), ' pts'))}
+    ${kpi('Room revenue', Rs(s.rev), chg(cp(s.rev, q?.rev), '%'))}
+    ${kpi('Average rate per night sold (ADR)', R(s.adr), chg(cp(s.adr, q?.adr), '%'))}
+    ${kpi('Revenue per available unit (RevPAR)', R(s.revpar), chg(cp(s.revpar, q?.revpar), '%'))}
+    ${kpi('Booked direct', pct(s.direct, s.rev) + '%', chg(q ? pct(s.direct, s.rev) - pct(q.direct, q.rev) : null, ' pts'))}
+    ${kpi('Commission saved by app bookings', R(s.saved), `<span class="mut">Paid to booking sites: ${R(s.ota)}</span>`)}
+  </div>
+  <div class="grid">
+    ${kpi('Guests staying tonight', num(inHouse) + ' units', `<span class="mut">${pct(inHouse, UNITS)}% of ${UNITS}</span>`)}
+    ${kpi('Arriving today', num(arrT))}
+    ${kpi('Leaving today', num(depT))}
+    ${kpi('Reservations to confirm', `<a href="#reservations" style="color:inherit">${BK.filter(b => b.status === 'Awaiting confirmation').length}</a>`, '<span class="mut">Waiting for your yes or no</span>')}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Room revenue by month and channel</h3>
+      <div class="legend">${chs.map((c, i) => `<span><i style="background:var(--c${i})"></i>${esc(c.name)}</span>`).join('')}</div>
+      <div class="cols">${M.map(({ m, s: x }) => `<div class="c${m >= cur ? ' fut' : ''}" data-tip="${esc(fMon(m) + (m >= cur ? ' (booked so far)' : '') + '\n' + chs.map(c => c.name + ': ' + R(x.ch[c.name] || 0)).join('\n') + '\nTotal: ' + R(x.rev))}">${chs.map((c, i) => `<i style="height:${((x.ch[c.name] || 0) / maxRev) * 100}%;background:var(--c${i})"></i>`).join('')}</div>`).join('')}</div>
+      <div class="xl">${ms.map((m, i) => `<span>${i % stride ? '' : fMon(m)}</span>`).join('')}</div>
+      <p class="mut">The app went live on ${fDay(LAUNCH)}. Faded bars from this month on show what is booked so far.</p></div>
+    <div class="card"><h3>Occupancy by month</h3>
+      <div class="cols">${M.map(({ m, s: x }) => `<div class="c${m >= cur ? ' fut' : ''}" data-tip="${esc(fMon(m) + ': ' + r1(x.occ * 100) + '%' + (m >= cur ? ' booked so far' : ''))}"><i style="height:${x.occ * 100}%;background:var(--c0);border-radius:3px 3px 0 0"></i>${innerWidth > 700 ? `<em style="bottom:${x.occ * 100}%">${Math.round(x.occ * 100)}</em>` : ''}</div>`).join('')}</div>
+      <div class="xl">${ms.map((m, i) => `<span>${i % stride ? '' : fMon(m)}</span>`).join('')}</div>
+      <p class="mut">${(C.seasons || []).length ? 'Peak season: ' + C.seasons.map(z => fMD(z.from) + ' to ' + fMD(z.to)).join(' and ') + '.' : 'One rate all year in this sample.'}</p></div>
+    <div class="card"><h3>Occupancy by room type, ${plabel()}</h3>${hbars(types, v => v + '%')}</div>
+  </div>`;
+}
+
+function vReservations() {
+  const req = BK.filter(b => b.status === 'Awaiting confirmation').sort((a, b) => a.arrive < b.arrive ? -1 : 1);
+  const types = CFG.content.rooms.map(r => r.type || r.name);
+  const q = (ST.q || '').toLowerCase();
+  const up = BK.filter(b => counts(b) && b.depart > TODAY && (!q || (b.guest + ' ' + b.id + ' ' + b.unit).toLowerCase().includes(q))).sort((a, b) => a.arrive < b.arrive ? -1 : 1);
+  const nf = ST.nf || { type: types[0], arrive: add(TODAY, 1), nights: 2 };
+  const free = freeUnits(nf.type, nf.arrive, +nf.nights || 1), price = priceFor(nf.type, nf.arrive, +nf.nights || 1);
+  const lb = ST.link && BK.find(x => x.id === ST.link);
+  return `
+  <h2>Reservations</h2>
+  ${lb && lb.code ? `<div class="card" style="border:2px solid var(--a)"><h3>Guest app link for ${esc(lb.guest || lb.id)}</h3><p class="mut" style="margin-top:0">Send this to the guest by WhatsApp or email. It opens their own booking in the guest app, and it updates there when you confirm, mark a payment or cancel.</p>
+    <p style="overflow-wrap:anywhere;margin:0 0 10px"><code>${esc(guestLink(lb.code))}</code></p>
+    <div class="bar"><span class="mut">Booking code ${esc(fmtCode(lb.code))} · ${esc(lb.unit)} · ${fDay(lb.arrive)}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-copylink="${lb.code}">Copy link</button><a class="btn sm" href="index.html#stay-${lb.code}" target="_self">See it as the guest</a><button class="btn sm" data-closelink>Close</button></span></div></div>` : ''}
+  <div class="card"><h3>Waiting for you to confirm (${req.length})</h3>
+    <p class="mut">Requests from the app and booking sites that need a yes or no. Confirming sends the guest a ${C.payments.deposit}% deposit link through ${esc(C.payments.provider)}.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Booking</th><th>Guest</th><th>Room type</th><th>Arrives</th><th class="n">Nights</th><th>Booked via</th><th class="n">Total</th><th>Free rooms</th><th></th></tr></thead><tbody>
+    ${req.map(b => { const f = freeUnits(b.type, b.arrive, b.nights, b.id); return `<tr><td>${b.id}</td><td>${esc(b.guest || 'Guest')}</td><td>${esc(b.type)}</td><td>${fDay(b.arrive)}</td><td class="n">${b.nights}</td><td>${esc(b.ch)}</td><td class="n">${R(b.amount)}</td><td>${f > 0 ? pill(f + ' free', 'ok') : pill('Full', 'bad')}</td><td style="white-space:nowrap"><button class="btn sm pri" data-confirm="${b.id}"${f > 0 ? '' : ' disabled title="No free rooms of this type"'}>Confirm</button> <button class="btn sm" data-decline="${b.id}">Decline</button>${DB ? ` <button class="btn sm" data-link="${b.id}">${b.code ? 'Guest link' : 'Send app link'}</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="9" class="mut">No requests waiting. Nice.</td></tr>'}
+    </tbody></table></div></div>
+  <div class="card"><h3>Add a reservation</h3><p class="mut">For phone, email and walk-in bookings. The price comes from your rates.</p>
+    <div class="form">
+      <label>Guest name<input type="text" id="nfGuest" value="${esc(nf.guest || '')}" placeholder="Name and surname"></label>
+      <label>Room type<select id="nfType">${types.map(t => `<option${t === nf.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label>Arrives<input type="date" id="nfArrive" min="${TODAY}" value="${nf.arrive}"></label>
+      <label>Nights<input type="number" id="nfNights" min="1" max="30" value="${nf.nights}"></label>
+      <label>Booked via<select id="nfCh">${['Phone / email', 'Walk-in'].map(c => `<option${c === nf.ch ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+      <label>Payment<select id="nfPay">${['Deposit outstanding', 'Deposit paid', 'Paid in full'].map(c => `<option${c === nf.pay ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+    </div>
+    <div class="bar"><span class="mut">${free > 0 ? `${free} ${esc(nf.type)} free for those nights · total ${R(price)}` : `<b style="color:var(--bad)">No ${esc(nf.type)} free for all those nights.</b> Try other dates or another room type.`}</span><button class="btn pri" id="nfAdd"${free > 0 ? '' : ' disabled'}>Add reservation</button></div></div>
+  <div class="card"><div class="bar"><h3 style="margin:0">Upcoming and current stays</h3><input type="text" id="bkq" value="${esc(ST.q || '')}" placeholder="Search guest, booking or room" aria-label="Search reservations"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Arrives</th><th class="n">Nights</th><th>Booked via</th><th>Payment</th><th></th></tr></thead><tbody>
+    ${up.slice(0, 25).map(b => `<tr><td>${b.id}</td><td>${esc(b.guest || '')}</td><td>${esc(b.unit)}</td><td>${fDay(b.arrive)}</td><td class="n">${b.nights}</td><td>${esc(b.ch)}</td><td>${payPill(b.status)}</td><td style="white-space:nowrap">${b.status === 'Deposit outstanding' ? `<button class="btn sm" data-markpaid="${b.id}">Mark deposit paid</button> ` : ''}${b.arrive > TODAY ? `<button class="btn sm" data-cancel="${b.id}">Cancel</button>` : ''}${DB ? ` <button class="btn sm" data-link="${b.id}">${b.code ? 'Guest link' : 'Send app link'}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="mut">No matching stays.</td></tr>'}
+    </tbody></table></div>${up.length > 25 ? `<p class="mut">Showing the first 25 of ${up.length}. Search to find others.</p>` : ''}</div>`;
+}
+
+function vArrivals() {
+  const days = []; for (let i = 0; i < 14; i++) { const d = add(TODAY, i); const sold = LIVE.filter(b => b.arrive <= d && b.depart > d).length; days.push({ d, sold, arr: LIVE.filter(b => b.arrive === d).length, dep: LIVE.filter(b => b.depart === d).length }); }
+  const next7 = LIVE.filter(b => b.arrive >= TODAY && b.arrive < add(TODAY, 7));
+  const c = k => next7.filter(b => b.ci === k).length;
+  const day = days.some(x => x.d === ST.day) ? ST.day : TODAY;
+  const rows = LIVE.filter(b => b.arrive === day).sort((a, b) => a.ci < b.ci ? -1 : 1);
+  return `
+  <h2>Arrivals and check-in</h2>
+  <div class="grid">
+    ${kpi('Arrivals in the next 7 days', num(next7.length), `<span class="mut">${pct(c('ID verified') + c('Submitted'), next7.length)}% checked in online</span>`)}
+    ${kpi('ID verified, ' + esc(C.codeName.toLowerCase()) + ' sent', num(c('ID verified')))}
+    ${kpi('Waiting for you to check ID', num(c('Submitted')))}
+    ${kpi('Not started online check-in', num(c('Not started')), '<span class="mut">Check in at reception</span>')}
+  </div>
+  <div class="card"><h3>Booked so far, next 14 nights</h3>
+      <div class="cols">${days.map(x => `<div class="c" data-tip="${esc(fDay(x.d) + '\nBooked: ' + x.sold + ' of ' + UNITS + ' units\nArrivals: ' + x.arr + '\nDepartures: ' + x.dep)}"><i style="height:${x.sold / UNITS * 100}%;background:var(--c0);border-radius:3px 3px 0 0"></i>${innerWidth > 640 ? `<em style="bottom:${x.sold / UNITS * 100}%">${Math.round(x.sold / UNITS * 100)}%</em>` : ''}</div>`).join('')}</div>
+      <div class="xl">${days.map((x, i) => `<span>${innerWidth < 640 && i % 2 ? '' : pd(x.d).getDate()}</span>`).join('')}</div></div>
+  <div class="card"><div class="bar"><h3 style="margin:0">Guests arriving</h3>
+      <select id="day" aria-label="Arrival day">${days.slice(0, 7).map((x, i) => `<option value="${x.d}"${x.d === day ? ' selected' : ''}>${i === 0 ? 'Today, ' : i === 1 ? 'Tomorrow, ' : ''}${fDay(x.d)} (${x.arr})</option>`).join('')}</select></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Guest</th><th>Room</th><th class="n">Nights</th><th>Booked via</th><th>Check-in</th><th>ETA</th><th>Payment</th><th></th></tr></thead><tbody>
+      ${rows.length ? rows.map(b => `<tr><td>${esc(b.guest)}</td><td>${esc(b.unit)}</td><td class="n">${b.nights}</td><td>${esc(b.ch)}</td><td>${ciPill(b.ci)}</td><td>${esc(b.eta)}</td><td>${payPill(b.status)}</td><td>${b.ci === 'Submitted' ? `<button class="btn sm" data-approve="${b.id}">Approve ID</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="8" class="mut">No arrivals that day.</td></tr>'}
+      </tbody></table></div></div>`;
+}
+
+function vPayments() {
+  const dep = LIVE.filter(b => b.status === 'Deposit outstanding').sort((a, b) => a.arrive < b.arrive ? -1 : 1);
+  const m30 = add(TODAY, 30), future = LIVE.filter(b => b.arrive > TODAY);
+  const pay = C.payments;
+  return `
+  <h2>Payments</h2>
+  <p class="mut">Guests pay a ${pay.deposit}% deposit through ${esc(pay.provider)} when they book, and the balance at check-in.</p>
+  <div class="grid">
+    ${kpi('Deposits not paid yet', R(dep.reduce((s, b) => s + b.amount * pay.deposit / 100, 0)), `<span class="mut">On ${dep.length} upcoming bookings</span>`)}
+    ${kpi('Balances due at check-in, next 30 days', Rs(future.filter(b => b.arrive <= m30).reduce((s, b) => s + b.balance, 0)))}
+    ${kpi('Owed by guests staying now', R(LIVE.filter(b => b.arrive <= TODAY && b.depart > TODAY).reduce((s, b) => s + b.balance, 0)))}
+    ${kpi('Future stays booked', Rs(future.reduce((s, b) => s + b.amount, 0)), `<span class="mut">${future.length} bookings</span>`)}
+  </div>
+  <div class="card"><h3>Deposits to chase, soonest arrival first</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Booking</th><th>Arrives</th><th>Room</th><th>Booked via</th><th>Booked on</th><th class="n">Deposit</th><th></th></tr></thead><tbody>
+    ${dep.slice(0, 12).map(b => `<tr><td>${b.id}</td><td>${fDay(b.arrive)}</td><td>${esc(b.unit)}</td><td>${esc(b.ch)}</td><td>${fDay(b.booked)}</td><td class="n">${R(b.amount * pay.deposit / 100)}</td><td><button class="btn sm" data-remind="${b.id}">Send payment link</button></td></tr>`).join('') || '<tr><td colspan="7" class="mut">No deposits outstanding.</td></tr>'}
+    </tbody></table></div>${dep.length > 12 ? `<p class="mut">Showing 12 of ${dep.length}.</p>` : ''}</div>
+  <div class="card"><h3>Payment settings</h3>
+    <div class="form">
+      <label>Payment provider<select data-c="payments.provider">${['PayFast', 'Yoco', 'Peach Payments'].map(p => `<option${p === pay.provider ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Deposit at booking (%)<input type="number" min="0" max="100" data-c="payments.deposit" value="${pay.deposit}"></label>
+      <label class="w">Cancellation policy shown in the app<textarea data-c="payments.policy">${esc(pay.policy)}</textarea></label>
+    </div><div><button class="btn pri" data-save>Save</button></div></div>`;
+}
+
+function vOffers() {
+  const from = add(TODAY, -13);
+  const past = SLOTS.filter(s => s.date >= from && s.date <= TODAY), ahead = SLOTS.filter(s => s.date > TODAY && s.date <= add(TODAY, 7));
+  const group = arr => { const m = new Map(); for (const s of arr) { const k = s.offer + '|' + s.start; const r = m.get(k) || { offer: s.offer, start: s.start, places: 0, taken: 0, rev: 0 }; r.places += s.places; r.taken += s.taken; r.rev += s.per === 'booking' ? (s.taken ? s.taken / (s.places / 1) * s.price : 0) : s.taken * s.price; m.set(k, r); } return [...m.values()]; };
+  const g = group(past), ga = group(ahead);
+  const byOffer = [...new Set(g.map(r => r.offer))].map(o => { const rs = g.filter(r => r.offer === o); return { o, places: rs.reduce((s, r) => s + r.places, 0), taken: rs.reduce((s, r) => s + r.taken, 0), rev: rs.reduce((s, r) => s + r.rev, 0) }; });
+  const promoUse = CFG.content.promos.filter(p => p.code || p.stay).map(p => { const bs = LIVE.filter(b => b.promo === p.title); return [p.title, bs.length, `${p.title}\n${bs.length} bookings\nStay value ${R(bs.reduce((s, b) => s + b.amount, 0))}`]; });
+  const tbl = rows => `<div class="scroll"><table class="stack"><thead><tr><th>Offer</th><th>Starts</th><th class="n">Places</th><th class="n">Taken</th><th>Fill</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.offer)}</td><td>${esc(r.start)}</td><td class="n">${r.places}</td><td class="n">${r.taken}</td><td><span class="fill"><i style="width:${pct(r.taken, r.places)}%"></i></span>${pct(r.taken, r.places)}%</td></tr>`).join('')}</tbody></table></div>`;
+  return `
+  <h2>Offers and time slots</h2>
+  <div class="grid">${byOffer.map(x => kpi(esc(x.o) + ', last 14 days', pct(x.taken, x.places) + '% full', `<span class="mut">${x.taken} of ${x.places} places · about ${R(x.rev)}</span>`)).join('')}</div>
+  <div class="grid2">
+    <div class="card"><h3>Places taken per slot, last 14 days</h3>${tbl(g)}</div>
+    <div class="card"><h3>Booked so far, next 7 days</h3>${tbl(ga)}<p class="mut">Guests book a start time in the app. Change slots and places under Edit app content.</p></div>
+    ${promoUse.length ? `<div class="card"><h3>Stay offers and promo codes used on bookings</h3>${hbars(promoUse, num)}</div>` : ''}
+  </div>`;
+}
+
+function vGuests() {
+  const w = win(), f = FB.filter(r => r.date >= w.from && r.date <= w.to);
+  const avg = f.length ? f.reduce((s, r) => s + r.rating, 0) / f.length : 0;
+  const low = FB.filter(r => r.rating <= 3 && !r.replied);
+  const topics = {}; f.filter(r => r.rating <= 3).forEach(r => topics[r.topic] = (topics[r.topic] || 0) + 1);
+  return `
+  <div class="bar"><h2>Guest feedback</h2>${periodSel()}</div>
+  <div class="grid">
+    ${kpi('Average rating', f.length ? avg.toFixed(2) + ' ★' : '—', `<span class="mut">From ${f.length} ratings in the app</span>`)}
+    ${kpi('Rated 4 or 5 stars', pct(f.filter(r => r.rating >= 4).length, f.length) + '%')}
+    ${kpi('Left a Google review', num(f.filter(r => r.google).length), `<span class="mut">${pct(f.filter(r => r.google).length, f.length)}% of guests who rated</span>`)}
+    ${kpi('Low ratings without a reply', num(low.length), '<span class="mut">1 to 3 stars, any date</span>')}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Ratings by stars, ${plabel()}</h3>${hbars([5, 4, 3, 2, 1].map(s => [s + (s === 1 ? ' star' : ' stars'), f.filter(r => r.rating === s).length]), num)}</div>
+    <div class="card"><h3>What low ratings were about</h3>${Object.keys(topics).length ? hbars(Object.entries(topics).sort((a, b) => b[1] - a[1]), num, 'var(--bad)') : '<p class="mut">No low ratings in this period.</p>'}</div>
+  </div>
+  <div class="card"><h3>Low ratings waiting for a reply</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Guest</th><th>Room type</th><th class="n">Stars</th><th>Comment</th><th></th></tr></thead><tbody>
+    ${low.slice(0, 10).map(r => `<tr><td>${fDay(r.date)}</td><td>${esc(r.guest)}</td><td>${esc(r.type)}</td><td class="n">${r.rating}</td><td>${esc(r.comment)}</td><td><button class="btn sm" data-reply="${r.id}">Reply</button></td></tr>`).join('') || '<tr><td colspan="6" class="mut">Every low rating has a reply.</td></tr>'}
+    </tbody></table></div>
+    <p class="mut">Every guest is offered the Google review link, whatever they rate. Guests who give 1 to 3 stars are asked for a private note first. Google does not allow showing the link only to happy guests.</p></div>
+  <div class="card"><h3>Latest comments</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Guest</th><th class="n">Stars</th><th>Comment</th><th>Google</th></tr></thead><tbody>
+    ${FB.filter(r => r.comment).slice(0, 8).map(r => `<tr><td>${fDay(r.date)}</td><td>${esc(r.guest)}</td><td class="n">${r.rating}</td><td>${esc(r.comment)}${r.replied ? `<br><span class="mut">You replied: ${esc(r.replied)}</span>` : ''}</td><td>${r.google ? pill('Reviewed', 'ok') : ''}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+function vApp() {
+  const w = win(), from = w.from < LAUNCH ? LAUNCH : w.from;
+  const s = LIVE.filter(b => b.arrive >= from && b.arrive < w.to), u = s.filter(b => b.app);
+  const inApp = LIVE.filter(b => b.app && b.arrive >= add(TODAY, -28) && b.arrive < TODAY);
+  const screens = CFG.screens.map(([n, rate]) => { const v = r1(rate * (0.9 + rnd() * .2)); return [n, v, `${n}\n${v} opens per stay\n${num(v * inApp.length)} opens in 4 weeks`]; }).sort((a, b) => b[1] - a[1]);
+  const notif = NCATS.map(([k, l, per, open]) => { const sent = Math.round(u.length * per * (0.9 + rnd() * .2)) + SENT.filter(x => x.cat === k).length; return { l, sent, opened: Math.round(sent * open) }; });
+  return `
+  <div class="bar"><h2>Guest app and notifications</h2>${periodSel()}</div>
+  <p class="mut">For stays that arrived in ${plabel()}${w.from < LAUNCH ? `, counted from ${fDay(LAUNCH)} when the app went live` : ''}.</p>
+  <div class="grid">
+    ${kpi('Stays that used the app', pct(u.length, s.length) + '%', `<span class="mut">${u.length} of ${s.length} stays</span>`)}
+    ${kpi('Checked in online', pct(u.filter(b => b.ci === 'Checked in online').length, u.filter(b => b.arrive <= TODAY).length) + '%', '<span class="mut">Of app users who have arrived</span>')}
+    ${kpi('Allowed notifications', pct(u.filter(b => b.push).length, u.length) + '%')}
+    ${kpi('Opted in to marketing (POPIA)', pct(u.filter(b => b.mkt).length, u.length) + '%', '<span class="mut">Off unless the guest turns it on</span>')}
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Screens opened per stay, last 4 weeks</h3>${hbars(screens, v => String(v))}</div>
+    <div class="card"><h3>Notifications, ${plabel()}</h3>
+      <div class="scroll"><table><thead><tr><th>Tab</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Open rate</th></tr></thead><tbody>
+      ${notif.map(n => `<tr><td>${esc(n.l)}</td><td class="n">${num(n.sent)}</td><td class="n">${num(n.opened)}</td><td class="n">${pct(n.opened, n.sent)}%</td></tr>`).join('')}
+      </tbody></table></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Send a notification to guests staying now</h3>
+      <div class="form">
+        <label>Tab<select id="nCat">${NCATS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+        <label class="w">Title<input type="text" id="nTitle" maxlength="60" value="${esc(CFG.sampleNote[0])}"></label>
+        <label class="w">Message<textarea id="nBody" maxlength="200">${esc(CFG.sampleNote[1])}</textarea></label>
+      </div>
+      <div class="bar"><span class="mut">Goes to ${LIVE.filter(b => b.app && b.push && b.arrive <= TODAY && b.depart > TODAY).length} guests in the app who allowed notifications.</span><button class="btn pri" id="nSend">Send</button></div>
+      ${SENT.length ? `<p class="mut">Sent from here: ${SENT.slice(0, 3).map(x => esc(x.title)).join(' · ')}</p>` : ''}</div>
+    <div class="card notice"><h3>Notice banner on the app's home screen</h3>
+      <p class="mut">For load-shedding, water outages, storms or road closures. Leave it empty to hide it.</p>
+      <textarea data-c="notice">${esc(C.notice)}</textarea>
+      <div><button class="btn pri" data-save>Save</button></div></div>
+  </div>`;
+}
+
+function vContent() {
+  const subs = [['rooms', 'Rooms and rates'], ['offers', 'Offers and time slots'], ['places', 'Dining and places'], ['stay', 'Stay info'], ['brand', 'Brand']];
+  const head = `<div class="bar"><h2>Edit app content</h2><button class="btn sm" id="resetC">Reset to sample content</button></div>
+  <p class="mut">What you change here is what guests see in the app. ${DB ? 'Changes go live in the guest app as soon as you press Save.' : 'In this demo, changes are kept in this browser only.'}</p>
+  <div class="sub" role="group" aria-label="Content">${subs.map(([k, l]) => `<button data-sub="${k}" aria-pressed="${ST.csub === k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (ST.csub === 'rooms') body = `<div class="card"><h3>Rooms, rates and Wi-Fi</h3><p class="mut">${C.seasons?.length ? 'Peak rate applies in peak season, normal rate the rest of the year.' : 'Set the same normal and peak rate for one rate all year.'} Each room type has its own Wi-Fi network.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Room shown in the app</th><th>Type</th><th class="n">Units</th><th class="n">Sleeps</th><th class="n">Normal rate (R)</th><th class="n">Peak rate (R)</th><th>Wi-Fi network</th><th>Bookable</th></tr></thead><tbody>
+    ${C.rooms.map((r, i) => `<tr><td><input type="text" data-c="rooms.${i}.name" value="${esc(r.name)}" aria-label="Name"></td><td>${esc(r.type || '')}</td><td class="n">${r.units}</td><td class="n"><input type="number" style="width:70px" data-c="rooms.${i}.sleeps" value="${r.sleeps}" aria-label="Sleeps"></td><td class="n"><input type="number" style="width:100px" data-c="rooms.${i}.normal" value="${r.normal}" aria-label="Normal rate"></td><td class="n"><input type="number" style="width:100px" data-c="rooms.${i}.peak" value="${r.peak}" aria-label="Peak rate"></td><td><input type="text" data-c="rooms.${i}.wifi" value="${esc(r.wifi)}" aria-label="Wi-Fi network"></td><td><input type="checkbox" data-c="rooms.${i}.live"${r.live !== false ? ' checked' : ''} aria-label="Bookable"></td></tr>`).join('')}
+    </tbody></table></div>
+    ${C.seasons?.length ? `<h3 style="margin-top:12px">Seasons</h3><div class="form">${C.seasons.map((z, i) => `<label>${esc(z.name)} from (MM-DD)<input type="text" data-c="seasons.${i}.from" value="${esc(z.from)}"></label><label>to (MM-DD)<input type="text" data-c="seasons.${i}.to" value="${esc(z.to)}"></label>`).join('')}</div>` : ''}
+    <div><button class="btn pri" data-save>Save</button></div></div>`;
+  if (ST.csub === 'offers') body = `<div class="card"><h3>Add an offer</h3><div class="bar"><span class="mut">Pick the kind of offer, then fill in its details below.</span><span class="sub"><button data-newoffer="slots">Activity with time slots</button><button data-newoffer="stay">Stay deal</button><button data-newoffer="info">Promotion or promo code</button></span></div></div>` + C.promos.map((o, i) => `<div class="card"><div class="bar"><h3 style="margin:0">${esc(o.title)}</h3><span class="slots"><label class="mut"><input type="checkbox" data-c="promos.${i}.live"${o.live !== false ? ' checked' : ''}> Showing in the app</label><button class="btn sm" data-deloffer="${i}">Remove</button></span></div>
+    <div class="form">
+      <label>Title<input type="text" data-c="promos.${i}.title" value="${esc(o.title)}"></label>
+      <label>Tag<input type="text" data-c="promos.${i}.tag" value="${esc(o.tag)}"></label>
+      <label class="w">Line under the title<input type="text" data-c="promos.${i}.sub" value="${esc(o.sub)}"></label>
+      ${o.slots ? `<label>Price (R)<input type="number" data-c="promos.${i}.price" value="${o.price}"></label><label>Places per slot<input type="number" data-c="promos.${i}.cap" value="${o.cap}"></label>
+      <label class="w">Start times${o.days ? ' (' + o.days.map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(', ') + ')' : ' (every day)'}<span class="slots">${o.slots.map((s, j) => `<span>${esc(s)}<button data-delslot="${i}.${j}" aria-label="Remove ${esc(s)}">✕</button></span>`).join('')}<input type="time" id="ns${i}" aria-label="New start time"><button class="btn sm" data-addslot="${i}">Add time</button></span></label>` : `<p class="mut w">${o.stay ? 'Stay offer: guests book nights, not a time slot.' : 'Information offer, no booking.'}</p>`}
+    </div><div><button class="btn pri" data-save>Save</button></div></div>`).join('');
+  if (ST.csub === 'places') body = `<div class="card"><h3>Dining and places on the map</h3><p class="mut">Map positions are set when the property is onboarded.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Place</th><th>Opening hours</th><th>Short description</th><th>Menu (dining)</th><th></th></tr></thead><tbody>
+    ${C.venues.map((v, i) => `<tr><td><input type="text" data-c="venues.${i}.name" value="${esc(v.name)}" aria-label="Name"></td><td><input type="text" data-c="venues.${i}.hours" value="${esc(v.hours)}" aria-label="Hours"></td><td><input type="text" data-c="venues.${i}.blurb" value="${esc(v.blurb)}" aria-label="Description"></td><td>${v.type === 'dining' ? `<textarea data-c="venues.${i}.menu" aria-label="Menu">${esc(v.menu || '')}</textarea>` : ''}</td><td><button class="btn sm" data-delvenue="${i}">Remove</button></td></tr>`).join('')}
+    </tbody></table></div><div class="bar"><button class="btn pri" data-save>Save</button><span class="sub"><button data-newvenue="dining">Add a restaurant or bar</button><button data-newvenue="venue">Add a place</button></span></div><p class="mut">A new place shows in the app's lists. Its pin on the map is placed when the map is updated.</p></div>`;
+  if (ST.csub === 'stay') body = `<div class="card"><h3>Stay info</h3><div class="form">
+    <label>Check-in from<input type="time" data-c="times.checkIn" value="${esc(C.times.checkIn)}"></label>
+    <label>Check-out by<input type="time" data-c="times.checkOut" value="${esc(C.times.checkOut)}"></label>
+    <label class="w">Luggage<input type="text" data-c="times.luggage" value="${esc(C.times.luggage)}"></label>
+    ${C.meals.map((m, i) => `<label>${esc(m[0])} from<input type="time" data-c="meals.${i}.1" value="${esc(m[1])}"></label><label>${esc(m[0])} until<input type="time" data-c="meals.${i}.2" value="${esc(m[2])}"></label>`).join('')}
+    <label class="w">House rules, one per line<textarea data-c="rules" data-lines style="min-height:130px">${esc(C.rules.join('\n'))}</textarea></label>
+    <label>Front desk phone<input type="text" data-c="phone" value="${esc(C.phone)}"></label>
+  </div><div><button class="btn pri" data-save>Save</button></div></div>`;
+  if (ST.csub === 'brand') body = `<div class="card"><h3>Brand</h3><div class="form">
+    <label>Property name<input type="text" data-c="name" value="${esc(C.name)}"></label>
+    <label>Short name<input type="text" data-c="short" value="${esc(C.short)}"></label>
+    <label>Main colour<input type="color" data-c="colors.primary" value="${esc(C.colors.primary)}"></label>
+    <label>Accent colour<input type="color" data-c="colors.accent" value="${esc(C.colors.accent)}"></label>
+  </div><div><button class="btn pri" data-save>Save</button></div></div>`;
+  return head + body;
+}
+
+const VIEWS = { overview: vOverview, reservations: vReservations, arrivals: vArrivals, payments: vPayments, offers: vOffers, guests: vGuests, app: vApp, content: vContent };
+function tab() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'overview'; }
+function render() {
+  if (!READY) return;
+  const t = tab();
+  document.documentElement.style.setProperty('--p', C.colors.primary);
+  document.documentElement.style.setProperty('--a', C.colors.accent);
+  $('#title').textContent = C.name + ': owner dashboard';
+  $('#subtitle').textContent = `${UNITS} units · ${CFG.content.rooms.length} room types · figures up to ${fDay(add(TODAY, -1))}`;
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<a href="#${k}"${k === t ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+  $('#main').innerHTML = VIEWS[t]() + `<details><summary>How these figures are worked out</summary><ul>
+    <li>Occupancy: room-nights sold divided by room-nights available (${UNITS} units times the nights in the period). Cancelled bookings are left out.</li>
+    <li>Room revenue counts each night at its booked rate. ADR is revenue divided by nights sold. RevPAR is revenue divided by nights available.</li>
+    <li>Commission saved: revenue booked in the app times ${CFG.otaRate * 100}%, the rate assumed for ${esc(CFG.channels.filter(c => !c.direct).map(c => c.name).join(' and '))}. It does not take off the app subscription.</li>
+    <li>${esc(CFG.dataNote)}</li><li>Actions you take (confirming, adding or cancelling bookings) are ${DB ? 'saved in the shared database, and guests with a booking link see them in the app' : 'kept in this browser'}. <button class="btn sm" id="resetActs">Undo all my booking changes</button></li></ul></details>`;
+}
+
+/* ---------- events ---------- */
+const setPath = (obj, path, val) => { const ks = path.split('.'); let o = obj; ks.slice(0, -1).forEach(k => o = o[k]); o[ks.at(-1)] = val; };
+const readNF = () => ({ guest: $('#nfGuest').value.trim(), type: $('#nfType').value, arrive: $('#nfArrive').value || add(TODAY, 1), nights: $('#nfNights').value, ch: $('#nfCh').value, pay: $('#nfPay').value });
+document.addEventListener('input', e => { if (e.target.id === 'bkq') { ST.q = e.target.value; clearTimeout(ST.qt); ST.qt = setTimeout(() => { render(); const el = $('#bkq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 300); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (['nfType', 'nfArrive', 'nfNights', 'nfCh', 'nfPay'].includes(t.id)) { if (t.id === 'nfArrive' && !(t.value && t.validity.valid)) return; ST.nf = readNF(); render(); return; }
+  if (t.id === 'period') { ST.period = t.value; saveUI(); render(); return; }
+  if (t.id === 'day') { ST.day = t.value; render(); return; }
+  if (t.dataset.c) { const v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Number(t.value) : 'lines' in t.dataset ? t.value.split('\n').map(s => s.trim()).filter(Boolean) : t.value; setPath(C, t.dataset.c, v); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if ('save' in t.dataset) { document.querySelectorAll('[data-c]').forEach(el => el.dispatchEvent(new Event('change', { bubbles: true }))); saveC(); render(); }
+  else if (t.dataset.sub) { ST.csub = t.dataset.sub; saveUI(); render(); }
+  else if (t.dataset.approve) { const b = BK.find(x => x.id === t.dataset.approve); b.ci = 'ID verified'; toast(`${b.guest}'s ID approved. ${C.codeName} sent to their app.`); render(); }
+  else if (t.dataset.remind) { toast(`Payment link for ${t.dataset.remind} sent to the guest's app and email (simulated).`); t.disabled = true; t.textContent = 'Sent'; }
+  else if (t.dataset.reply) { const r = FB.find(x => x.id === t.dataset.reply); const row = t.closest('tr'); row.lastElementChild.innerHTML = `<textarea id="rp" aria-label="Your reply">Sorry about that, ${esc(r.guest.split(' ')[0])}. Thank you for telling us. </textarea><button class="btn sm pri" data-sendreply="${r.id}">Send reply</button>`; $('#rp').focus(); }
+  else if (t.dataset.sendreply) { const r = FB.find(x => x.id === t.dataset.sendreply); r.replied = $('#rp').value.trim() || 'Thank you.'; toast('Reply sent to the guest in the app.'); render(); }
+  else if (t.dataset.addslot) { const i = +t.dataset.addslot, v = $('#ns' + i).value; if (!v) return toast('Pick a start time first.'); C.promos[i].slots = [...new Set([...C.promos[i].slots, v])].sort(); render(); }
+  else if (t.dataset.delslot) { const [i, j] = t.dataset.delslot.split('.').map(Number); C.promos[i].slots.splice(j, 1); render(); }
+  else if (t.id === 'nSend') { const x = { id: Date.now().toString(36) + rnd32(1)[0].toString(36).slice(0, 3), cat: $('#nCat').value, title: $('#nTitle').value.trim(), body: $('#nBody').value.trim(), at: Date.now() }; if (!x.title) return toast('Add a title first.'); SENT.unshift(x); saveSENT(); toast(DB ? 'Sent. It shows in the guest app\'s notifications now.' : 'Sent to guests in the app (simulated).'); render(); }
+  else if (t.dataset.link) { const b = BK.find(x => x.id === t.dataset.link); linkFor(b); render(); scrollTo(0, 0); }
+  else if (t.dataset.copylink) { const l = guestLink(t.dataset.copylink); navigator.clipboard.writeText(l).then(() => toast('Link copied.'), () => toast('Copy not allowed here. Select the link above instead.')); }
+  else if ('closelink' in t.dataset) { ST.link = null; render(); }
+  else if (t.dataset.confirm) { const b = BK.find(x => x.id === t.dataset.confirm); if (freeUnits(b.type, b.arrive, b.nights, b.id) <= 0) return toast('No free rooms of that type for those nights.'); setBK(b, { status: 'Deposit outstanding', unit: pickUnit(b.type, b.arrive, b.nights) }); toast(`${b.id} confirmed. ${b.guest || 'The guest'} gets a deposit link in the app.`); if (DB) linkFor(b); render(); }
+  else if (t.dataset.decline) { const b = BK.find(x => x.id === t.dataset.decline); setBK(b, { status: 'Cancelled', declined: true }); toast(`${b.id} declined. The guest is told in the app and nothing is charged.`); render(); }
+  else if (t.dataset.cancel) { const b = BK.find(x => x.id === t.dataset.cancel); if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Tap again to cancel'; return; } setBK(b, { status: 'Cancelled' }); toast(`${b.id} cancelled. The room is free again.`); render(); }
+  else if (t.dataset.markpaid) { const b = BK.find(x => x.id === t.dataset.markpaid); setBK(b, { status: 'Deposit paid', paid: b.amount * C.payments.deposit / 100, balance: b.amount * (1 - C.payments.deposit / 100) }); toast('Deposit marked as paid.'); render(); }
+  else if (t.id === 'nfAdd') { const nf = readNF(); if (!nf.guest) return toast('Add the guest\'s name first.'); const n = +nf.nights || 1; if (freeUnits(nf.type, nf.arrive, n) <= 0) return toast('No free rooms for those nights.'); const amount = priceFor(nf.type, nf.arrive, n); const paid = nf.pay === 'Paid in full' ? amount : nf.pay === 'Deposit paid' ? amount * C.payments.deposit / 100 : 0; const b = { id: CFG.prefix + 'N' + String(ACT.added.length + 1).padStart(3, '0'), booked: TODAY, arrive: nf.arrive, depart: add(nf.arrive, n), nights: n, type: nf.type, unit: pickUnit(nf.type, nf.arrive, n), ch: 'Phone / email', how: nf.ch, amount, paid, balance: amount - paid, status: nf.pay, app: false, push: false, mkt: false, ci: 'Not started', eta: '', guest: nf.guest, promo: '' }; BK.push(b); ACT.added.push(b); saveACT(); reindex(); ST.nf = { type: nf.type, arrive: nf.arrive, nights: n }; toast(`Reservation ${b.id} added for ${b.guest}, ${b.unit}.`); if (DB) linkFor(b); render(); }
+  else if (t.dataset.newoffer) { const k = t.dataset.newoffer; C.promos.unshift(k === 'slots' ? { title: 'New activity', tag: 'ADD-ON', sub: 'Daily', price: 0, per: 'person', slots: ['10:00'], cap: 8, unit: 'places', live: false } : k === 'stay' ? { title: 'New stay deal', tag: 'SPECIAL', sub: 'Dates and terms', stay: true, live: false } : { title: 'New promotion', tag: 'PROMO', sub: 'Details and promo code', live: false }); toast('Offer added at the top. Fill it in, tick "Showing in the app" and save.'); render(); }
+  else if (t.dataset.deloffer) { const i = +t.dataset.deloffer; if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Tap again to remove'; return; } const [o] = C.promos.splice(i, 1); saveC(); toast(`"${o.title}" removed from the app.`); render(); }
+  else if (t.dataset.newvenue) { C.venues.push({ id: 'v' + Date.now(), name: t.dataset.newvenue === 'dining' ? 'New restaurant' : 'New place', type: t.dataset.newvenue, hours: '', blurb: '', menu: '' }); render(); }
+  else if (t.dataset.delvenue) { const i = +t.dataset.delvenue; if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Tap again'; return; } C.venues.splice(i, 1); saveC(); render(); }
+  else if (t.id === 'resetActs') { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Tap again to undo all'; return; } ACT = { bk: {}, added: [], drop: [] }; Promise.resolve(saveACT()).then(() => location.reload()); }
+  else if (t.id === 'resetC') { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Tap again to reset'; return; } C = clone(CFG.content); if (DB) put('pub/content', C); else store.set(KEY + '-content', null); toast('Back to the sample content.'); render(); }
+});
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 80) { rw = innerWidth; render(); } });
+
+$('#demoNote').textContent = CFG.demoNote;
+const al = $('#appLink'); al.href = CFG.appUrl; al.textContent = 'Open the guest app'; if (!/^https:/.test(CFG.appUrl)) al.target = '_self';
+const lock = msg => { $('#tabs').innerHTML = ''; $('#main').innerHTML = `<div class="card"><h2>Owner dashboard</h2><p>${esc(msg)}</p><p><a class="btn pri" href="${esc(CFG.appUrl)}" target="_self">Open the guest app</a></p></div>`; };
+if (!CFG.db) { loadACT(store.get(KEY + '-actions')); render(); }
+else (async () => {
+  $('#main').innerHTML = '<div class="card"><p>Connecting to the shared database…</p></div>';
+  const cap = n => typeof claude !== 'undefined' && claude.use ? Promise.race([claude.use(n).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]) : Promise.resolve(null);
+  const [db, user] = await Promise.all([cap('db'), cap('user')]);
+  const can = user ? await user.canEdit().catch(() => null) : null;
+  if (!db || can === false) return lock('This page is for the resort owner. Sign in with the owner\'s account to confirm bookings and change what guests see in the app.');
+  DB = db;
+  try {
+    const [c, a, n] = await Promise.all(['pub/content', 'owner/actions', 'pub/notes'].map(p => db.doc(p).get()));
+    if (c.exists) C = Object.assign(clone(CFG.content), clone(c.data()));
+    loadACT(a.exists ? clone(a.data()) : null);
+    if (n.exists && Array.isArray(n.data().list)) SENT.splice(0, SENT.length, ...clone(n.data().list));
+    $('#demoNote').textContent = CFG.demoNote + ' Connected: what you save here goes live in the guest app.';
+  } catch (e) { DB = null; loadACT(null); toast('Could not reach the shared database. Changes stay in this browser for now.'); }
+  READY = true; render();
+})();
+}
+</script>
+</body>
+</html>

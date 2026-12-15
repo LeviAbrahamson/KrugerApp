@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amberwood Bush Resort guest app</title>
+<meta name="claude:search" content="A clickable prototype of a white-label resort guest app, shown in a phone frame. Guests see their check-in countdown, a notifications inbox sorted into tabs, a property map with walking routes between venues, game-drive routes filtered by animal with illustrated scenes, a dining guide with meal times, their room Wi-Fi and gate code, and current offers. An owner preview panel swaps the resort name, colours, fonts and photos to rebrand the app for another property. Rooms, rates, offers, places, notices and a guest's own booking status update live from the owner dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--p:#1f4a35;--a:#f0c27b;--s:#c98a4b;--hf:'Fraunces',Georgia,serif;--bf:'Inter',system-ui,sans-serif;
+--bg:light-dark(#f3f0e8,#121614);--card:light-dark(#fff,#1d2320);--ink:light-dark(#17201b,#ecefe9);--mut:light-dark(#5d6a62,#a3ada6);--line:light-dark(#e3ded2,#2c3430);--soft:light-dark(#eceadf,#252c28);--onp:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--p);color:var(--ink);font:16px/1.5 var(--bf);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.wrap{min-height:100vh;display:flex;gap:48px;align-items:center;justify-content:center;padding:32px 16px}
+.side{max-width:340px;color:var(--onp)}
+.side h1{font:600 44px/1.05 var(--hf);margin:0 0 12px}
+.side p{margin:0 0 14px;opacity:.88}
+.side small{display:block;opacity:.7;font-size:13px}
+.side button{background:var(--a);color:#1b1b1b;border:0;border-radius:12px;padding:12px 18px;font-weight:600;min-height:44px}
+.phone{width:390px;height:min(820px,calc(100vh - 64px));min-height:640px;background:var(--bg);border-radius:44px;border:10px solid #101311;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+@media(max-width:820px){.side{display:none}.wrap{padding:0}.phone{width:100%;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}}
+main{flex:1;overflow-y:auto;padding:18px 16px 24px}
+nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding:6px 4px 10px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:4px 0;min-height:44px}
+nav.tabs a svg{width:22px;height:22px;padding:2px 10px;box-sizing:content-box;border-radius:14px}
+nav.tabs a[aria-current]{color:var(--ink);font-weight:600}
+nav.tabs a[aria-current] svg{background:color-mix(in srgb,var(--p) 16%,transparent)}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{font:600 28px/1.1 var(--hf);margin:0 0 14px}
+h3{font:600 17px/1.25 var(--bf);margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h3 a,h3 button{font-size:13px;font-weight:500;color:var(--p);background:none;border:0;padding:0}
+:root[data-theme=dark] h3 a,:root[data-theme=dark] h3 button{color:var(--a)}
+.eyebrow{font-size:12px;font-weight:600;color:var(--mut);margin:0}
+.hello{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hello h2{margin:2px 0}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hero{background:var(--p);color:var(--onp);border-radius:20px;padding:16px;margin-top:14px}
+.hero .row{display:flex;justify-content:space-between}
+.hero .row span{font-size:12px;opacity:.8;display:block}
+.hero .row b{font:600 30px/1.1 var(--bf)}
+.hero .row div:last-child{text-align:right}
+.hero .cd{display:flex;gap:10px;margin:12px 0;font-size:13px}
+.hero .cd div{flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:600;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);font-size:14px}
+.btn.pri{background:var(--p);color:var(--onp);border-color:var(--p)}
+.btn.acc{background:var(--a);color:#1b1b1b;border-color:var(--a)}
+.btn.w{width:100%}
+.hero .btn.acc{width:100%}
+.hs{scrollbar-width:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -16px;padding-inline:16px}
+.hs>*{scroll-snap-align:start;flex:none;width:72%}
+.promo{border-radius:18px;padding:14px;background:color-mix(in srgb,var(--a) 45%,var(--card));border:0;text-align:left}
+.promo .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--card);border-radius:6px;padding:2px 7px;margin-bottom:8px;color:var(--ink)}
+.promo b{display:block;font-size:16px;line-height:1.25}
+.promo small{color:var(--mut);font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:500;min-height:76px}
+.quick svg{width:22px;height:22px;color:var(--p)}
+:root[data-theme=dark] .quick svg{color:var(--a)}
+.list{display:grid;gap:8px}
+.li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.li .t{flex:1}
+.li b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.li small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.bell{position:relative}
+.badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#c62828;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.news{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid #c62828;border-radius:14px;padding:10px 12px;min-height:56px}
+.news b{display:block;font-size:14px}.news small{display:block;color:var(--mut);font-size:12px}
+.ntabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}
+.ntabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;min-height:38px}
+.ntabs button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--onp)}
+.ntabs .c{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:#c62828;color:#fff;font-size:11px;padding:0 5px}
+.nt{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left}
+.nt.unread{border-color:var(--p);box-shadow:inset 4px 0 0 var(--p)}
+.nt .t{flex:1}.nt b{display:block;font-size:15px;line-height:1.3}.nt p{margin:3px 0 6px;font-size:14px;color:var(--mut)}
+.nt small{font-size:12px;color:var(--mut)}
+.nt .dot{width:10px;height:10px;border-radius:5px;background:#c62828;flex:none;margin-top:6px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;min-height:52px;text-align:center}
+.slot b{display:block;font-size:15px}.slot small{display:block;font-size:11px;color:var(--mut)}
+.slot[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--onp)}.slot[aria-pressed=true] small{color:var(--onp)}
+.slot:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.notice{display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-radius:14px;padding:12px;background:#fff4d6;color:#3d2c00;border:1px solid #e8c766}
+.notice.alert{background:#fde8e8;color:#5c0b0b;border-color:#e5a3a3}.notice b{display:block;font-size:14px}.notice small{display:block;font-size:13px;line-height:1.35}
+.notice .x{background:none;border:0;font-size:22px;line-height:1;color:inherit;min-width:32px;min-height:32px}
+.lang{background:var(--card);border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:600;padding:4px 10px;margin-top:6px;min-height:32px}
+.tog{cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--p);flex:none}
+.stars{display:flex;gap:2px}.stars button{font-size:30px;line-height:1;background:none;border:0;color:var(--line);min-width:44px;min-height:44px}.stars button[aria-pressed=true]{color:#e0a100}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.payopt{width:100%;text-align:left}.payopt[aria-pressed=true]{border-color:var(--p);box-shadow:inset 0 0 0 2px var(--p)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}.payopt[aria-pressed=true] .radio{border:6px solid var(--p)}
+.bk{align-items:flex-start}.st{font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;flex:none;background:#e3f1e6;color:#1e5e33}.st.requested{background:#fff4d6;color:#6b4e00}.st.cancelled{background:var(--soft);color:var(--mut)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.vi{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.sw{width:46px;height:46px;border-radius:12px;flex:none;background:var(--s);overflow:hidden}
+.sw svg,.sw img,.pic svg,.pic img,.ph svg,.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.pic{height:120px;margin:-14px -14px 12px;border-radius:17px 17px 0 0;overflow:hidden}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:10px;min-height:40px;font-size:13px;line-height:1.2;padding:4px;font-weight:500;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ft{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
+.ft label{display:block;font-size:12px;color:var(--mut)}
+.ft select{width:100%;border:0;background:none;font-size:16px;font-weight:600;padding:2px 0;min-height:32px}
+.ft .stack{display:grid;gap:6px}
+.ft .stack>div{border-bottom:1px solid var(--line);padding-bottom:4px}
+.ft .stack>div:last-child{border:0}
+.map{margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:light-dark(#e6ead8,#1f2a22)}
+.map{position:relative}
+.map svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+.zc{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zc button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:600;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.zc button.r{font-size:11px}
+.map text{font:600 9px var(--bf);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.rinfo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.rinfo b{font-size:20px;display:block}
+.rinfo small{color:var(--mut)}
+.steps{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--ink)}
+.steps li{margin-bottom:8px}
+.sign{display:inline-block;background:#6b3e1f;color:#fff;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:600;margin-right:4px}
+.meals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meals div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-size:12px;color:var(--mut)}
+.meals div b{display:block;font-size:14px;color:var(--ink)}
+.meals div.now{background:var(--p);border-color:var(--p);color:var(--onp)}
+.meals div.now b{color:var(--onp)}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
+.feature .ph{height:150px;background:var(--s);position:relative}
+.feature .ph>div{height:100%}
+.feature .ph span{position:absolute;left:10px;bottom:10px;background:var(--card);border-radius:8px;font-size:12px;font-weight:600;padding:3px 8px}
+.feature .bd{padding:14px}
+.feature .bd b{font-size:17px}
+.feature .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.open{font-size:12px;font-weight:600;color:#2f7d4b}
+.closed{font-size:12px;font-weight:600;color:var(--mut)}
+.go{color:var(--ink);width:44px;height:44px;border-radius:12px;background:var(--soft);border:0;display:grid;place-items:center;flex:none}
+.go svg{width:20px;height:20px}
+.room{display:flex;gap:12px;align-items:center}
+.room .sw{width:64px;height:64px}
+.room b{font-size:17px}
+.code{background:var(--p);color:var(--onp);border-radius:20px;padding:16px;margin-top:12px}
+.code .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.pill{font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px;background:rgba(255,255,255,.15)}
+.code .num{font:700 42px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;margin:14px 0 8px}
+.code p{font-size:13px;opacity:.85;margin:0 0 12px}
+.wifi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:12px}
+.wifi dt{font-size:12px;color:var(--mut)}
+.wifi dd{margin:0 0 8px;font:600 15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.qr{width:104px;text-align:center;font-size:12px;color:var(--mut)}
+.qr div{background:#fff;padding:6px;border-radius:10px}
+.qr svg,.qr img{display:block;width:100%;height:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.grid2 button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:left;font-weight:600;font-size:14px;min-height:64px}
+.pro{font-size:10px;font-weight:700;background:var(--a);color:#1b1b1b;border-radius:5px;padding:1px 5px;vertical-align:middle;margin-left:4px}
+.big{border-radius:20px;padding:18px;background:var(--a);color:#1b1b1b}
+.big .tag{display:inline-block;font-size:11px;font-weight:700;background:#1b1b1b;color:#fff;border-radius:6px;padding:2px 7px}
+.big b{display:block;font:600 24px/1.15 var(--hf);margin:10px 0 6px}
+.big p{margin:0 0 14px;font-size:14px}
+.big .btn{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;min-height:36px}
+.chips button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--onp)}
+.price{font-weight:700;color:var(--p);white-space:nowrap;font-size:15px}
+:root[data-theme=dark] .price{color:var(--a)}
+.note{font-size:12px;color:var(--mut);margin-top:14px}
+.empty{color:var(--mut);font-size:14px;padding:10px 2px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--bg);width:100%;max-height:88%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px 22px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet .hd h2{font-size:22px;margin:0}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fld input,.fld select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.fld input[type=color]{padding:4px;height:44px}
+.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#111;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:6;transition:opacity .2s}
+.toast[hidden]{display:none}
+.rules{margin:0;padding-left:18px;font-size:14px}
+.rules li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="side">
+    <h1 id="sideName">Amberwood Bush Resort</h1>
+    <p>Guest app prototype. Tap through the five tabs as a guest would. Open brand settings to rebrand it for another resort in seconds.</p>
+    <p><button type="button" id="sideBrand">Brand settings</button> <a href="owner.html" id="ownerLink" style="color:inherit">Owner dashboard</a></p>
+    <small>Prototype for sales demos and pilots. Names, times, codes, prices, places and distances are sample data. Booking, chat and payments are simulated.</small>
+  </div>
+  <div class="phone" id="phone">
+    <main id="screen" tabindex="-1"></main>
+    <nav class="tabs" id="tabs" aria-label="Main"></nav>
+    <div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" id="sheetBody"></div></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+</div>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+/* ============================================================
+   BRAND + CONTENT CONFIG
+   Everything a resort changes lives here. A new client = a new
+   entry in PRESETS (only the fields that differ from BASE).
+   ============================================================ */
+const BASE = {
+  name: 'Amberwood Bush Resort',
+  short: 'Amberwood',
+  colors: { primary: '#1f4a35', accent: '#f0c27b', photo: '#c98a4b' },
+  fonts: { heading: 'Fraunces', body: 'Inter' },
+  phone: '+27 13 000 0000',
+  // Layout, facilities and rates are modelled on public info about Skukuza Rest Camp, Kruger National Park.
+  location: { lat: -24.9959, lng: 31.5921, address: 'Sabie River, southern Kruger' },
+  guest: { first: 'Thandi', nights: 3 },
+  room: { name: 'Bungalow 14', view: 'Bush view', node: 'b14', features: 'Two single beds · Air-con · Kitchenette · Braai', wifiSsid: 'Amberwood-Bungalow14', wifiPass: 'marula-7341', gate: '482719' },
+  times: { checkIn: '14:00', checkOut: '10:00', luggage: 'Reception holds bags from 07:00 until check-in.' },
+  meals: [ ['Breakfast','07:00','10:30'], ['Lunch','12:00','15:00'], ['Dinner','18:00','21:30'] ],
+  // On-property map: x,y on a 360 × 250 site plan, river along the top. "on" = the path node the venue sits on.
+  venues: [
+    { id:'cgate', name:'Camp gate', type:'gate', x:70, y:242, on:'cg', hours:'Opens and closes with the park gate times', blurb:'Boom gate. Show your gate code or booking' },
+    { id:'rec',  name:'Reception',              type:'venue',  x:42,  y:200, on:'gate',   hours:'07:00–19:00', blurb:'Check-in, bookings for drives and walks, luggage' },
+    { id:'b14',  name:'Bungalow 14',            type:'room',   x:222, y:92,  on:'nb',     hours:'', blurb:'Your bungalow' },
+    { id:'rest', name:'Riverside Restaurant',   type:'dining', x:170, y:50,  on:'rm',     hours:'07:00–21:30', blurb:'Breakfast, lunch and dinner on a deck over the river', menu:'Grills, bobotie, line fish, vegetarian curry, malva pudding' },
+    { id:'deli', name:'Station Bar & Deli',     type:'dining', x:92,  y:54,  on:'rw',     hours:'08:00–21:00', blurb:'Coffee, ice cream, pizzas, bar, kids zone' },
+    { id:'braai',name:'Communal braai & kitchens', type:'dining', x:268, y:178, on:'east', hours:'24 hours', blurb:'Shared braai stands, hot water and sinks' },
+    { id:'shop', name:'Shop & grocery',         type:'venue',  x:78,  y:188, on:'gate',   hours:'07:00–19:30', blurb:'Groceries, firewood, curios, maps' },
+    { id:'pool', name:'Main pool',              type:'venue',  x:128, y:150, on:'centre', hours:'07:00–19:00', blurb:'Residents only, no lifeguard' },
+    { id:'pool2',name:'Family pool',            type:'venue',  x:236, y:228, on:'p2',     hours:'07:00–19:00', blurb:'Shallow end for children' },
+    { id:'mus',  name:'Museum & library',       type:'venue',  x:186, y:136, on:'centre', hours:'08:00–16:00', blurb:'History of the park and its first warden' },
+    { id:'amph', name:'Amphitheatre',           type:'venue',  x:52,  y:118, on:'w',      hours:'Wildlife films at dusk', blurb:'Outdoor screenings' },
+    { id:'conf', name:'Conference auditorium',  type:'venue',  x:150, y:196, on:'south',  hours:'08:00–18:00', blurb:'Auditorium and meeting rooms' },
+    { id:'spa',  name:'Spa',                    type:'venue',  x:278, y:130, on:'east',   hours:'09:00–18:00', blurb:'Massages and treatments' },
+    { id:'aid',  name:'First aid',              type:'venue',  x:104, y:226, on:'south',  hours:'24 hours via reception', blurb:'Basic first aid, nurse on call' },
+    { id:'fuel', name:'Petrol station',        type:'venue',  x:20,  y:236, on:'gate',   hours:'06:00–19:00', blurb:'Fuel, tyre pressure, car wash' },
+    { id:'camp', name:'Campsite',               type:'venue',  x:328, y:206, on:'camp',   hours:'24 hours', blurb:'Caravan and tent stands with power' },
+    { id:'walk', name:'Riverside walkway lookout', type:'venue', x:318, y:50, on:'re',    hours:'Daylight', blurb:'Look out for hippos and elephants' }
+  ],
+  nodes: { cg:[70,230,'entrance road'], gate:[40,212,'reception path'], south:[110,212,'main camp road'], w:[70,135,'amphitheatre path'], centre:[150,158,'central path'], rw:[70,66,'river walkway'], rm:[170,66,'river walkway'], re:[300,66,'river walkway'], nb:[222,108,'bungalow loop'], east:[258,160,'east camp road'], p2:[236,212,'family pool path'], camp:[318,196,'campsite road'] },
+  edges: [['cg','gate'],['cg','south'],['gate','south'],['gate','w'],['w','rw'],['rw','rm'],['rm','re'],['w','centre'],['south','centre'],['centre','rm'],['centre','nb'],['nb','rm'],['nb','east'],['centre','east'],['east','p2'],['south','p2'],['east','camp'],['re','camp'],['nb','re']],
+  river: 'Sabie River',
+  // Icon for each place (shown on buttons, lists and map pins). Owners can change these.
+  icons: { cgate:'🚧', rec:'🛎️', b14:'🏠', rest:'🍽️', deli:'☕', braai:'🔥', shop:'🛒', pool:'🏊', pool2:'🏊', mus:'🏛️', amph:'🎬', conf:'🎤', spa:'💆', aid:'⛑️', fuel:'⛽', camp:'⛺', walk:'🔭' },
+  // Signposts at path junctions (sample wording; the owner enters what their real signs say).
+  signs: { cg:'Reception · Bungalows · Campsite', gate:'Reception · Shop · Fuel', south:'Conference · First aid · Family pool', w:'Amphitheatre · River walkway', centre:'Main pool · Museum · Restaurant', rw:'Station Bar & Deli', rm:'Restaurant · River walkway', re:'Lookout · Campsite', nb:'Bungalows 1–40', east:'Spa · Braai area · Campsite', p2:'Family pool', camp:'Campsite' },
+  nearbyFood: [ { name:'Nkuhlu picnic site', note:'Breakfast and light meals · about 25 km along the river road', q:'Nkuhlu Picnic Site, Kruger National Park' } ],
+  // Off property. Real places near Skukuza; distances and times are rough guesses.
+  area: [
+    { name:'Lake Panic bird hide', kind:'Things to do', km:7, mins:60, q:'Lake Panic Bird Hide, Kruger National Park' },
+    { name:'Indigenous plants nursery', kind:'Things to do', km:4, mins:45, q:'Skukuza Indigenous Plant Nursery' },
+    { name:'Day visitor area (picnic and pool)', kind:'Things to do', km:4, mins:90, q:'Skukuza Day Visitor Area' },
+    { name:'Golf course, 9 holes', kind:'Things to do', km:3, mins:120, q:'Skukuza Golf Club' },
+    { name:'Nkuhlu picnic site', kind:'Food', km:25, mins:75, q:'Nkuhlu Picnic Site, Kruger National Park' },
+    { name:'Airport', kind:'Essentials', km:4, mins:0, q:'Skukuza Airport' },
+    { name:'Paul Kruger Gate', kind:'Essentials', km:12, mins:0, q:'Paul Kruger Gate, Kruger National Park' }
+  ],
+  promos: [
+    // slots: start times and places per slot; days: weekdays allowed (0 = Sunday); stay: books nights, not a time slot
+    { meet:'rec', bring:"Meet at reception 15 minutes early. Bring a warm jacket, binoculars and a camera. Drinks and snacks are served.", dur:'3 hours', price:550, per:'person', tag:'ADD-ON', title:'Sunset game drive', sub:'Daily · 3 hours', cta:'Add', slots:['16:00','16:30','17:00'], cap:10, unit:'seats' },
+    { tag:'STAY 3, PAY 2', title:'Normal-season getaway', sub:'Sun–Thu, 13 Jan to 18 Mar', cta:'Book', stay:true },
+    { meet:'spa', bring:"Arrive 10 minutes early. Robes and slippers are provided.", dur:'60 minutes', price:1200, per:'booking', tag:'20% OFF', title:'Couples spa massage', sub:'Weekdays · until 20 Dec · 60 min', cta:'Book', slots:['09:00','10:30','12:00','14:00','15:30','17:00'], cap:2, unit:'rooms', days:[1,2,3,4,5] },
+    { tag:'FESTIVE', title:'Kids eat free this festive season', sub:'9 Dec–12 Jan · Riverside Restaurant · code FESTIVEKIDS', cta:'Details', info:'Under-12s eat free from the kids menu with one paying adult. Show code FESTIVEKIDS when you order.' },
+    { tag:'FROM R423', title:'Off-peak camping', sub:'From R423 a night · 13 Jan to 18 Mar', cta:'Book', stay:true },
+    { meet:'rec', bring:"Meet at reception at the start time. Wear closed walking shoes and neutral colours, and bring water and a hat. Minimum age 12.", dur:'3 hours', price:650, per:'person', tag:'ADD-ON', title:'Morning bush walk', sub:'With armed rangers · 3 hours', cta:'Add', slots:['05:00','05:30'], cap:8, unit:'places' }
+  ],
+  bigOffer: { tag:'RETURNING GUEST', title:'Stay 3 nights, pay for 2', text:'Sunday to Thursday stays in normal season, 13 January to 18 March 2027.' },
+  // Seasons as MM-DD ranges. Days not listed are "Normal".
+  seasons: [ { name:'Peak', from:'12-09', to:'01-12' }, { name:'Peak', from:'03-19', to:'10-31' } ],
+  amenities: ['River view','Air-con','Kitchenette','Braai','Wheelchair access','Sleeps 4+'],
+  // Every unit has its own Wi-Fi network. Normal rates: public 2026/27 "from" prices. Peak: campsite is published, the rest are +30% (a guess).
+  rooms: [
+    { name:'Riverside Bungalow 9', tags:['River view','Air-con','Kitchenette','Braai'], sleeps:2, normal:3103, peak:4030, wifi:'Amberwood-Riverside9' },
+    { name:'Bungalow 14', tags:['Air-con','Kitchenette','Braai'], sleeps:2, normal:2220, peak:2890, wifi:'Amberwood-Bungalow14' },
+    { name:'Accessible Bungalow 52', tags:['Air-con','Braai','Wheelchair access'], sleeps:2, normal:2220, peak:2890, wifi:'Amberwood-Bungalow52' },
+    { name:'Guest Cottage 3', tags:['River view','Air-con','Kitchenette','Braai','Sleeps 4+'], sleeps:6, normal:3973, peak:5160, wifi:'Amberwood-Cottage3' },
+    { name:'Guest House 1', tags:['River view','Air-con','Kitchenette','Braai','Sleeps 4+'], sleeps:8, normal:10317, peak:13410, wifi:'Amberwood-GuestHouse1' },
+    { name:'Safari Tent 31', tags:['Braai'], sleeps:2, normal:1008, peak:1310, wifi:'Amberwood-Tent31' },
+    { name:'Campsite 104', tags:['Braai','Sleeps 4+'], sleeps:6, normal:423, peak:551, wifi:'Amberwood-Camp104' }
+  ],
+  // Game-viewing drives. Public self-drive guidance for the Skukuza area; distances and times are rough. Never list rhino.
+  gates: 'Camp gates close at 18:30 in December (sample, check at reception). Fines apply if you are late.',
+  drives: [
+    { name:'Sabie River road to Nkuhlu', roads:'H4-1', km:25, hrs:'2.5–3 h return', best:'Early morning', animals:['Leopard','Elephant','Hippo','Buffalo','Lion'], note:'Follows the river east. Often called the heart of the "leopard triangle". Busy around sightings, so be patient.', q:'Nkuhlu Picnic Site, Kruger National Park' },
+    { name:'Sabie and Sand rivers loop', roads:'H4-1 · H12 · H1-2', km:25, hrs:'2–2.5 h', best:'Early morning or late afternoon', animals:['Lion','Leopard','Elephant','Buffalo','Birds'], note:'Short loop across both rivers and back to camp. One of the best chances of lion near Skukuza, with heavy traffic.', q:'H12 Bridge, Kruger National Park' },
+    { name:'Road to Tshokwane', roads:'H1-2', km:35, hrs:'Half day', best:'Morning', animals:['Lion','Cheetah','Elephant','Buffalo','Giraffe'], note:'More open grassland with big herds of grazers and the predators that follow them. Stop at the N\'wathindlopfu waterhole. Tshokwane picnic site for breakfast.', q:'Tshokwane Picnic Site, Kruger National Park' },
+    { name:'Napi road and Mathekenyane koppie', roads:'H1-1', km:10, hrs:'1–1.5 h return', best:'Late afternoon', animals:['Elephant','Buffalo','Giraffe','Birds'], note:'A short drive to the koppie for a wide view over the bush. Sable, zebra and waterbuck further along the road.', q:'Mathekenyane, Kruger National Park' },
+    { name:'Lake Panic bird hide', roads:'H11 · S42', km:7, hrs:'1–2 h', best:'Any time, mornings best', animals:['Hippo','Birds','Elephant'], note:'Quiet hide over a dam with hippos, crocodiles, herons, kingfishers and jacanas.', q:'Lake Panic Bird Hide, Kruger National Park' },
+    { name:'Doispane road towards Phabeni', roads:'S1', km:30, hrs:'Half day', best:'Early morning', animals:['Wild dog','Leopard','Giraffe','Buffalo'], note:'Quieter road with a mixed reputation. A known chance of wild dog and leopard, with impala and zebra common.', q:'Phabeni Gate, Kruger National Park' }
+  ],
+  rules: ['Camp gates close at sunset, times change by month','Do not feed animals, especially monkeys and baboons','Speed limit 50 km/h on tar, 40 km/h on gravel','Quiet hours 21:30 to 06:00','Braai only at the stands provided']
+};
+
+const PRESETS = {
+  amberwood: {},
+  kloofview: {
+    name: 'Kloofview Mountain Lodge', short: 'Kloofview',
+    colors: { primary: '#2c3e5c', accent: '#e8a87c', photo: '#7d8fa8' },
+    fonts: { heading: 'Outfit', body: 'Source Sans 3' },
+    guest: { first: 'Pieter', nights: 2 },
+    room: { name: 'Cabin 6', view: 'Valley view', node: 'b14', features: 'Queen bed · Fireplace · Mountain deck', wifiSsid: 'Kloofview-Cabin6', wifiPass: 'protea-2290', gate: '730154' }
+  }
+};
+const PRESET_NAMES = { amberwood: 'Amberwood Bush Resort', kloofview: 'Kloofview Mountain Lodge (second sample)' };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const merge = (a, b) => { const o = Array.isArray(a) ? [...a] : { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] ? merge(a[k], b[k]) : b[k]; return o; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const rand = n => String(Math.floor(Math.random() * 10 ** n)).padStart(n, '0');
+
+const I = {
+  home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  nav:'<path d="M12 3 4 21l8-4 8 4z"/>',
+  dine:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 3-3 7h3v11"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
+  tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  gate:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+  pin:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  swap:'<path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 2-7 3 3v5M7 12l3-4h4l3 4"/>',
+  car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>'
+};
+const icon = (n, c='i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- state ---------- */
+const TABS = [ ['home','Home','home'], ['navigate','Navigation','nav'], ['dining','Dining','dine'], ['stay','My Stay','key'], ['offers','Offers','tag'] ];
+let saved = store.get('rgapp-brand') || { preset: 'amberwood', over: {} };
+let B;
+const S = { roomFrom: 'cgate', tab: 'home', mode: 'on', from: 'b14', to: 'rest', filters: new Set(['River view']), arrive: '', nights: 2 };
+
+/* ---------- live content from the owner dashboard (shared database) ---------- */
+// The owner dashboard (owner.html in this same artifact) writes pub/content, pub/notes and stays/<code>/s/info.
+// Guests only read. Without a connection (signed out, or opened as a file) the app shows the built-in sample content.
+let LIVE = null, STAY = null, stayMissing = false, DBC = null;
+let stayCode = store.get('rgapp-stay') || '';
+function liveBase() {
+  if (!LIVE) return BASE;
+  const L = LIVE, b = JSON.parse(JSON.stringify(BASE));
+  for (const k of ['name', 'short', 'phone', 'rules', 'seasons', 'meals']) if (L[k] != null) b[k] = L[k];
+  if (L.times) Object.assign(b.times, L.times);
+  if (L.colors) Object.assign(b.colors, L.colors);
+  if (L.codeName) b.codeLabel = L.codeName;
+  if (Array.isArray(L.rooms)) b.rooms = L.rooms.map((r, i) => ({ ...(BASE.rooms[i] || { tags: [] }), name: String(r.name || 'Room'), sleeps: +r.sleeps || 1, normal: +r.normal || 0, peak: +r.peak || +r.normal || 0, wifi: String(r.wifi || ''), live: r.live !== false })).filter(r => r.live);
+  b.newPlaces = [];
+  if (Array.isArray(L.venues)) {
+    const by = new Map(L.venues.map(v => [v.id, v]));
+    b.venues = b.venues.filter(v => !(v.type === 'dining' || v.type === 'venue') || by.has(v.id)).map(v => { const o = by.get(v.id); return o ? { ...v, name: String(o.name || v.name), hours: String(o.hours || ''), blurb: String(o.blurb || ''), menu: String(o.menu || '') } : v; });
+    for (const v of L.venues) if (!BASE.venues.some(x => x.id === v.id)) b.newPlaces.push({ id: String(v.id), name: String(v.name || 'New place'), type: v.type === 'dining' ? 'dining' : 'venue', hours: String(v.hours || ''), blurb: String(v.blurb || ''), menu: String(v.menu || '') });
+  }
+  if (Array.isArray(L.promos)) b.promos = L.promos.filter(p => p.live !== false).map(p => {
+    const o = BASE.promos.find(x => x.title === p.title) || {}, slots = Array.isArray(p.slots) && p.slots.length ? p.slots.map(String) : null;
+    return { ...o, title: String(p.title || 'Offer'), tag: String(p.tag || ''), sub: String(p.sub || ''), price: +p.price || 0, per: p.per || o.per || 'person', slots, cap: +p.cap || o.cap || 1, unit: p.unit || o.unit || 'places', days: Array.isArray(p.days) ? p.days : undefined, stay: !!p.stay,
+      cta: o.cta || (slots ? 'Add' : p.stay ? 'Book' : 'Details'), info: o.info || (!slots && !p.stay ? String(p.sub || '') : undefined), meet: o.meet || 'rec', bring: o.bring || 'Meet at reception 10 minutes before the start time.', dur: o.dur || '' };
+  });
+  b.notice = String(L.notice || '');
+  if (L.payments && +L.payments.deposit) b.deposit = +L.payments.deposit;
+  return b;
+}
+function applyStay() {
+  if (!STAY) return;
+  const x = STAY;
+  B.guest = { ...B.guest, first: String(x.first || B.guest.first), nights: +x.nights || B.guest.nights };
+  B.room = { ...B.room, name: String(x.unit || B.room.name), view: String(x.type || B.room.view), wifiSsid: String(x.wifi || B.room.wifiSsid), gate: String(x.gate || B.room.gate) };
+}
+function applyBrand() {
+  B = merge(merge(liveBase(), PRESETS[saved.preset] || {}), saved.over || {});
+  applyStay();
+  const r = document.documentElement.style;
+  r.setProperty('--p', B.colors.primary); r.setProperty('--a', B.colors.accent); r.setProperty('--s', B.colors.photo);
+  r.setProperty('--hf', `'${B.fonts.heading}', Georgia, serif`); r.setProperty('--bf', `'${B.fonts.body}', system-ui, sans-serif`);
+  document.title = B.name + ' guest app';
+  $('#sideName').textContent = B.name;
+  if (!B.venues.some(v => v.id === S.from)) S.from = B.venues[0].id;
+  if (!B.venues.some(v => v.id === S.to)) S.to = (B.venues.find(v => v.type === 'dining') || B.venues[1]).id;
+}
+
+/* ---------- time + booking (sample booking = arrives today) ---------- */
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const at = (d, s, add=0) => { const x = new Date(d); x.setHours(0, hm(s), 0, 0); x.setDate(x.getDate() + add); return x; };
+const fmtD = d => d.toLocaleDateString('en-ZA', { weekday:'short', day:'numeric', month:'short' });
+function booking() {
+  const now = new Date();
+  const day = STAY && /^\d{4}-\d\d-\d\d$/.test(STAY.arrive) ? new Date(STAY.arrive + 'T12:00') : now;
+  const ci = at(day, B.times.checkIn), co = at(day, B.times.checkOut, B.guest.nights);
+  return { now, ci, co, before: now < ci, mins: Math.max(0, Math.round((ci - now) / 60000)) };
+}
+const md = d => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function season(d) { const k = md(d); const s = (B.seasons || []).find(x => x.from <= x.to ? k >= x.from && k <= x.to : k >= x.from || k <= x.to); return s ? s.name : 'Normal'; }
+const rate = (r, d) => season(d) === 'Peak' ? r.peak : r.normal;
+const rands = n => 'R' + n.toLocaleString('en-ZA');
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dur = m => m >= 60 ? `${Math.floor(m/60)} h ${m%60} min` : `${m} min`;
+function isOpen(v, now = new Date()) {
+  const m = String(v.hours).match(/(\d\d:\d\d)–(\d\d:\d\d)/);
+  if (v.hours === '24 hours') return true;
+  if (!m) return null;
+  if (v.days && !v.days.includes(now.getDay())) return false;
+  const t = now.getHours() * 60 + now.getMinutes();
+  return t >= hm(m[1]) && t < hm(m[2]);
+}
+
+/* ---------- walking route: Dijkstra over the path network ---------- */
+const M_PER_UNIT = 2.2, WALK_M_MIN = 75;
+function route(fromId, toId) {
+  const vf = B.venues.find(v => v.id === fromId), vt = B.venues.find(v => v.id === toId);
+  const N = B.nodes, d = {}, prev = {}, q = new Set(Object.keys(N));
+  const len = (a, b) => Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]);
+  for (const k of q) d[k] = Infinity; d[vf.on] = 0;
+  while (q.size) {
+    let u = null; for (const k of q) if (u === null || d[k] < d[u]) u = k;
+    q.delete(u); if (u === vt.on) break;
+    for (const [a, b] of B.edges) { const w = a === u ? b : b === u ? a : null; if (w && q.has(w) && d[u] + len(u, w) < d[w]) { d[w] = d[u] + len(u, w); prev[w] = u; } }
+  }
+  const path = [vt.on]; while (path[0] !== vf.on) path.unshift(prev[path[0]]);
+  const pts = [[vf.x, vf.y], ...path.map(k => N[k].slice(0, 2)), [vt.x, vt.y]];
+  let units = 0; for (let i = 1; i < pts.length; i++) units += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]);
+  const m = Math.round(units * M_PER_UNIT / 10) * 10;
+  return { pts, path, m, min: Math.max(1, Math.round(m / WALK_M_MIN)), via: path.map(k => N[k][2]), vf, vt };
+}
+const gmap = q => `https://www.google.com/maps/dir/?api=1&origin=${B.location.lat},${B.location.lng}&destination=${encodeURIComponent(q)}`;
+const walkTo = id => { const r = route(B.room.node, id); return `${r.min} min walk`; };
+
+/* ---------- map zoom: buttons, pinch, ctrl/trackpad wheel, drag to pan ---------- */
+const Z = { k: 1, x: 180, y: 125 };
+function applyZoom() {
+  const w = 360 / Z.k, h = 250 / Z.k;
+  Z.x = Math.min(360 - w / 2, Math.max(w / 2, Z.x)); Z.y = Math.min(250 - h / 2, Math.max(h / 2, Z.y));
+  document.querySelectorAll('svg.zm').forEach(svg => { svg.setAttribute('viewBox', `${Z.x - w / 2} ${Z.y - h / 2} ${w} ${h}`); svg.style.touchAction = Z.k > 1 ? 'none' : 'pan-y'; });
+}
+function zoomBy(f, px, py) { const k = Math.min(5, Math.max(1, Z.k * f)); if (px != null) { Z.x = px + (Z.x - px) * Z.k / k; Z.y = py + (Z.y - py) * Z.k / k; } Z.k = k; applyZoom(); }
+function initMaps() {
+  document.querySelectorAll('.map').forEach(m => { if (m.querySelector('svg.zm') && !m.querySelector('.zc')) m.insertAdjacentHTML('beforeend', '<div class="zc"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="reset" class="r" aria-label="Reset zoom">Fit</button></div>'); });
+  applyZoom();
+}
+const svgPt = (svg, e) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [vb.x + (e.clientX - r.left) / r.width * vb.width, vb.y + (e.clientY - r.top) / r.height * vb.height]; };
+const ptrs = new Map(); let pinch0 = null;
+document.addEventListener('pointerdown', e => { const svg = e.target.closest('svg.zm'); if (!svg) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, svg }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: Z.k }; } });
+document.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 2 && pinch0) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const c = svgPt(p.svg, { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }); zoomBy(pinch0.k * d / pinch0.d / Z.k, c[0], c[1]); return; }
+  if (Z.k > 1) { const r = p.svg.getBoundingClientRect(); Z.x -= (e.clientX - p.x) / r.width * 360 / Z.k; Z.y -= (e.clientY - p.y) / r.height * 250 / Z.k; applyZoom(); }
+  p.x = e.clientX; p.y = e.clientY;
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; }));
+document.addEventListener('wheel', e => { const svg = e.target.closest('svg.zm'); if (!svg || !e.ctrlKey) return; e.preventDefault(); const c = svgPt(svg, e); zoomBy(Math.exp(-e.deltaY / 200), c[0], c[1]); }, { passive: false });
+document.addEventListener('dblclick', e => { const svg = e.target.closest('svg.zm'); if (!svg) return; const c = svgPt(svg, e); zoomBy(2, c[0], c[1]); });
+
+function stepsFor(r) {
+  const N = B.nodes, P = r.pts, out = [`<li>Start at ${esc(r.vf.name)} and walk to sign 1.</li>`];
+  const turn = i => { const a = [P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]], b = [P[i+1][0] - P[i][0], P[i+1][1] - P[i][1]];
+    const ang = Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]) * 180 / Math.PI;
+    return Math.abs(ang) < 25 ? 'go straight' : ang > 0 ? (ang > 135 ? 'turn sharp right' : 'turn right') : (ang < -135 ? 'turn sharp left' : 'turn left'); };
+  r.path.forEach((k, j) => {
+    const i = j + 1, next = j < r.path.length - 1 ? `the ${N[r.path[j + 1]][2]}` : r.vt.name;
+    out.push(`<li><span class="sign">${j + 1} · ${esc(B.signs?.[k] || N[k][2])}</span> ${turn(i)} towards ${esc(next)}.</li>`);
+  });
+  out.push(`<li>Arrive at ${esc(r.vt.name)}.</li>`);
+  return out.join('');
+}
+const ico = v => (B.icons && B.icons[v.id]) || (v.type === 'dining' ? '🍽️' : v.type === 'room' ? '🏠' : '📍');
+function mapSvg(r) {
+  const N = B.nodes;
+  const paths = B.edges.map(([a, b]) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="#8c7f66" stroke-width="11" stroke-linecap="round"/>`).join('') + B.edges.map(([a, b]) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="#fffdf6" stroke-width="8" stroke-linecap="round"/>`).join('');
+  const signs = r ? r.path.map((k, i) => `<g><rect x="${N[k][0] - 7}" y="${N[k][1] - 7}" width="14" height="14" rx="3" fill="#6b3e1f" stroke="#fff" stroke-width="1.5"/><text x="${N[k][0]}" y="${N[k][1] + 3.5}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:9px">${i + 1}</text></g>`).join('') : '';
+  const dots = B.venues.map(v => {
+    if (v.type === 'gate') return `<g><rect x="${v.x - 22}" y="${v.y - 2}" width="44" height="5" fill="#fff" stroke="#333" stroke-width=".8"/>${[0,1,2,3,4].map(i => `<rect x="${v.x - 22 + i * 9}" y="${v.y - 2}" width="4.5" height="5" fill="#c62828"/>`).join('')}<rect x="${v.x - 25}" y="${v.y - 6}" width="5" height="12" rx="1" fill="#333"/><text x="${v.x + 26}" y="${v.y + 3}">Gate</text></g>`;
+    const end = r && (v.id === r.vf.id || v.id === r.vt.id);
+    const fill = v.type === 'dining' ? 'var(--s)' : v.type === 'room' ? 'var(--a)' : 'var(--p)';
+    const anc = v.x > 260 ? 'end' : 'start';
+    return `<g><circle cx="${v.x}" cy="${v.y}" r="${end ? 11 : 9}" fill="#fff" stroke="${fill}" stroke-width="${end ? 3 : 2}"/><text x="${v.x}" y="${v.y + 4}" text-anchor="middle" style="font-size:${end ? 12 : 10}px;stroke:none">${ico(v)}</text>${end || !r ? `<text x="${v.x > 260 ? v.x - 13 : v.x + 13}" y="${v.y + 3}" text-anchor="${anc}">${esc(v.name.replace(/^The /, '').split(' ').slice(0, 2).join(' '))}</text>` : ''}</g>`;
+  }).join('');
+  const line = r ? `<polyline points="${r.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--p)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><polyline points="${r.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+  return `<svg class="zm" viewBox="0 0 360 250" role="img" aria-label="Property map${r ? `, walking route from ${esc(r.vf.name)} to ${esc(r.vt.name)}` : ''}">
+    <rect width="360" height="250" fill="transparent"/>
+    <path d="M0 0H360V30C300 42 250 22 180 34S60 26 0 36Z" fill="#9cc3d5" opacity=".8"/><text x="10" y="18" style="fill:#2b5a70">${esc(B.river || "")}</text>
+    <g fill="#7fa36a" opacity=".35">${[[20,90],[120,100],[200,240],[340,130],[300,100],[120,250],[350,250]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="14"/>`).join('')}</g>
+    
+    ${paths}${line}${dots}${signs}</svg>`;
+}
+
+/* ---------- screens ---------- */
+/* ---------- pictures: owner photo if uploaded, otherwise an illustrated scene ---------- */
+let photos = store.get('rgapp-photos') || {};
+const SIL = {
+  Elephant:'<g fill="#2b2a22"><ellipse cx="120" cy="62" rx="22" ry="15"/><circle cx="142" cy="57" r="10"/><ellipse cx="135" cy="58" rx="7" ry="10" fill="#45433a"/><path d="M149 60q6 10 2 22h-4q3-10-2-18z"/><rect x="102" y="66" width="7" height="16"/><rect x="112" y="68" width="7" height="14"/><rect x="124" y="68" width="7" height="14"/><rect x="133" y="66" width="7" height="16"/></g>',
+  Giraffe:'<g fill="#8a5a24"><ellipse cx="118" cy="50" rx="15" ry="8"/><path d="M127 48 140 16h5l-11 34z"/><ellipse cx="146" cy="16" rx="6" ry="3.5"/><rect x="106" y="53" width="3" height="29"/><rect x="111" y="54" width="3" height="28"/><rect x="124" y="54" width="3" height="28"/><rect x="129" y="53" width="3" height="29"/></g><g fill="#5a3a14"><circle cx="112" cy="48" r="2"/><circle cx="120" cy="51" r="2"/><circle cx="126" cy="46" r="2"/><circle cx="136" cy="32" r="1.6"/></g>',
+  Lion:'<g fill="#b8863b"><ellipse cx="118" cy="64" rx="18" ry="9"/><rect x="103" y="68" width="4" height="14"/><rect x="109" y="69" width="4" height="13"/><rect x="124" y="69" width="4" height="13"/><rect x="130" y="68" width="4" height="14"/><path d="M100 62q-10 2-8 14" stroke="#b8863b" stroke-width="2" fill="none"/></g><circle cx="137" cy="58" r="10" fill="#6b4318"/><circle cx="140" cy="60" r="6" fill="#c99447"/>',
+  Leopard:'<g fill="#c08a35"><path d="M60 50h140v4H60z" fill="#5b4126"/><ellipse cx="118" cy="47" rx="20" ry="6"/><circle cx="140" cy="45" r="5.5"/><path d="M100 48q-6 10-2 22" stroke="#c08a35" stroke-width="2.5" fill="none"/><path d="M108 52v10M128 52v10" stroke="#c08a35" stroke-width="3"/></g><g fill="#3a2a14">' + [[106,45],[112,48],[118,44],[124,48],[130,45],[115,50],[122,46]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.5"/>`).join('') + '</g>',
+  Cheetah:'<g fill="#d3a24f"><ellipse cx="118" cy="58" rx="18" ry="6"/><circle cx="138" cy="54" r="4.5"/><rect x="104" y="61" width="2.5" height="21"/><rect x="109" y="61" width="2.5" height="21"/><rect x="126" y="61" width="2.5" height="21"/><rect x="131" y="61" width="2.5" height="21"/><path d="M100 57q-8 8-4 20" stroke="#d3a24f" stroke-width="2" fill="none"/></g><g fill="#2b2a22">' + [[106,56],[111,59],[116,55],[121,59],[126,56],[131,58]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join('') + '</g>',
+  Hippo:'<rect x="0" y="66" width="200" height="34" fill="#6fa8bf"/><g fill="#5d5150"><ellipse cx="118" cy="68" rx="22" ry="8"/><ellipse cx="141" cy="66" rx="9" ry="6"/><circle cx="137" cy="60" r="2"/><circle cx="143" cy="60" r="2"/></g><path d="M90 70h60" stroke="#9cc7d8" stroke-width="1.5"/>',
+  Buffalo:'<g fill="#2e2a26"><ellipse cx="118" cy="62" rx="20" ry="12"/><circle cx="140" cy="64" r="7"/><rect x="103" y="66" width="5" height="16"/><rect x="111" y="68" width="5" height="14"/><rect x="124" y="68" width="5" height="14"/><rect x="131" y="66" width="5" height="16"/></g><path d="M132 58q8-8 16 0M134 58q-2-6 3-8M146 58q2-6-3-8" stroke="#bdb3a0" stroke-width="2.5" fill="none"/>',
+  'Wild dog':'<g fill="#6b5a3a"><ellipse cx="118" cy="64" rx="14" ry="6"/><circle cx="134" cy="60" r="5"/><ellipse cx="132" cy="53" rx="2.5" ry="4"/><ellipse cx="137" cy="53" rx="2.5" ry="4"/><rect x="107" y="67" width="2.5" height="15"/><rect x="112" y="67" width="2.5" height="15"/><rect x="123" y="67" width="2.5" height="15"/><rect x="127" y="67" width="2.5" height="15"/><path d="M104 63q-6 4-6 12" stroke="#6b5a3a" stroke-width="2" fill="none"/></g><circle cx="98" cy="75" r="2" fill="#fff"/><g fill="#e8dcc0"><circle cx="114" cy="62" r="3"/><circle cx="122" cy="66" r="2.5"/></g>',
+  Birds:'<path d="M70 58 170 50" stroke="#5b4126" stroke-width="3"/><g><ellipse cx="120" cy="44" rx="9" ry="6" fill="#8f7fd6"/><circle cx="128" cy="38" r="4" fill="#7cb342"/><path d="M131 38l5 1-5 1z" fill="#2b2a22"/><path d="M112 46l-10 6 4-8z" fill="#3a7cc0"/><ellipse cx="118" cy="42" rx="5" ry="3" fill="#4aa3c9"/></g>'
+};
+function scene(kind) {
+  const tree = (x, s) => `<g transform="translate(${x} 82) scale(${s})"><path d="M0 0v-18M0-14l-7-8M0-12l6-9" stroke="#4a3a28" stroke-width="2"/><ellipse cx="0" cy="-24" rx="18" ry="5" fill="#556b2f"/></g>`;
+  let fg = SIL[kind] || '';
+  if (kind === 'restaurant') fg = '<rect x="0" y="62" width="200" height="38" fill="#6fa8bf"/><path d="M0 70h200v30H0z" fill="#8a6a46"/><path d="M0 76h200M0 84h200M0 92h200" stroke="#6e5236"/><path d="M110 40v36" stroke="#2b2a22" stroke-width="1.5"/><path d="M88 42q22-14 44 0z" fill="#f4efe4"/><rect x="96" y="64" width="28" height="3" fill="#2b2a22"/><path d="M100 67v9M120 67v9" stroke="#2b2a22" stroke-width="2"/>';
+  if (kind === 'room') fg = '<rect x="96" y="56" width="40" height="26" fill="#efe6d4"/><path d="M90 58 116 34l26 24z" fill="#a67c3d"/><rect x="111" y="66" width="10" height="16" fill="#5b4126"/>';
+  return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dfb0"/><stop offset="1" stop-color="#f2c98a"/></linearGradient></defs>
+  <rect width="200" height="100" fill="url(#sky)"/><circle cx="40" cy="30" r="12" fill="#fff4d6" opacity=".9"/>
+  <path d="M0 64q40-16 80-6t70-8 50 6v44H0z" fill="var(--s)" opacity=".55"/><path d="M0 80q60-8 200 0v20H0z" fill="#b59a6a"/>
+  ${tree(30, 1.1)}${tree(178, .8)}${fg}</svg>`;
+}
+const pic = (slot, kind, cls = 'pic') => `<div class="${cls}">${photos[slot] ? `<img src="${esc(photos[slot])}" alt="">` : scene(kind)}</div>`;
+function savePhoto(slot, file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    photos[slot] = c.toDataURL('image/jpeg', .8);
+    try { localStorage.setItem('rgapp-photos', JSON.stringify(photos)); } catch (e) { toast('Photo shown, but too big to keep after reload'); }
+    render(); toast('Photo added');
+  };
+  img.onerror = () => toast('That file is not an image');
+  img.src = url;
+}
+const promoCard = p => `<button class="promo" data-act="promo" data-v="${esc(p.title)}"><span class="tag">${esc(p.tag)}</span><b>${esc(p.title)}</b><small>${esc(p.sub)}</small></button>`;
+
+function home() {
+  const k = booking();
+  const status = !ci.done
+    ? `<div class="cd"><div>${t('Online check-in not done yet')}</div><div>${t('Takes about 2 minutes')}</div></div>
+       <button class="btn acc" data-act="checkin">${t('Check in online')}</button>`
+    : k.before
+    ? `<div class="cd"><div>You're ${esc(dur(k.mins))} from check-in</div><div>Check-in opens at ${esc(B.times.checkIn)}</div></div>
+       <button class="btn acc" data-act="early">Arriving early? Things to do while you wait</button>`
+    : `<div class="cd"><div>You're checked in at ${esc(B.room.name)}</div><div>Check-out ${esc(fmtD(k.co))}, ${esc(B.times.checkOut)}</div></div>
+       <button class="btn acc" data-act="late">${t('Request late check-out')}</button>`;
+  return `<div class="hello"><div><p class="eyebrow">${esc(B.name)}</p><h2>${t('Welcome')}, ${esc(B.guest.first)}</h2><p class="eyebrow" style="font-weight:400">${esc(B.room.name)} · ${esc(fmtD(k.ci))} to ${esc(fmtD(k.co))}</p><button class="lang" data-act="privacy">🌐 ${LANGS[lang]}</button></div>
+    <div style="display:flex;gap:8px"><button class="ib" data-act="brand" aria-label="Brand settings">${icon('gear')}</button><button class="ib" data-act="chat" aria-label="Message reception">${icon('chat')}</button><button class="ib bell" data-go="alerts" aria-label="Notifications, ${unread()} unread">${icon('bell')}${unread() ? `<span class="badge">${unread()}</span>` : ''}</button></div></div>
+  ${noticeBanner()}${STAY ? stayCard() : ''}${latestBanner()}${nextUp()}
+  <section class="hero"><div class="row"><div><span>${t('Check-in')}</span><b>${esc(B.times.checkIn)}</b></div><div><span>${t('Check-out')}</span><b>${esc(B.times.checkOut)}</b></div></div>${status}</section>
+  <h3>${t('Promotions')} <a href="#offers">${t('See all')}</a></h3>
+  <div class="hs">${B.promos.slice(0, 3).map(promoCard).join('')}</div>
+  <h3>${t('Quick access')}</h3>
+  <div class="quick">
+    <button data-go="navigate">${icon('nav')}${t('Directions')}</button>
+    <button data-go="stay">${icon('key')}${t('Find my room')}</button>
+    <button data-go="stay">${icon('wifi')}${t('Room Wi-Fi')}</button>
+    <button data-act="drives">${icon('eye')}Game drives</button>
+    <button data-act="find">${icon('pin')}${t('Find a venue')}</button>
+    <button data-go="offers">${icon('cal')}${t('Book a room')}</button>
+  </div>
+  <h3>${t('Getting here')}</h3>
+  <div class="li"><div class="t"><b>${esc(B.location.address)}</b><small>${B.location.lat.toFixed(4)}, ${B.location.lng.toFixed(4)} · route and drive time from where you are</small></div>
+  <a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${B.location.lat},${B.location.lng}" target="_blank" rel="noopener">${icon('car')}Drive</a></div>
+  <p class="note">${STAY ? 'Your booking comes live from reception.' : 'Sample guest and booking.'} ${LIVE ? 'Rooms, rates, offers, places and notices come live from the owner dashboard.' : ''} Layout, facilities and rates are modelled on a public Kruger rest camp.</p>`;
+}
+
+function navigate() {
+  if (S.mode === 'drives') return drives();
+  if (S.mode === 'off') return navHead() + `
+    <div class="list">${B.area.map(a => `<div class="li"><div class="t"><b>${esc(a.name)}</b><small>${esc(a.kind)} · about ${a.km} km${a.mins ? ` · allow ${dur(a.mins)}` : ''}</small></div>
+      <a class="go" href="${esc(gmap(a.q))}" target="_blank" rel="noopener" aria-label="Driving directions to ${esc(a.name)}">${icon('car')}</a></div>`).join('')}</div>
+    <p class="note">Driving routes open in Google Maps. Distances are rough guesses for the demo.</p>`;
+  const r = route(S.from, S.to);
+  const opts = sel => B.venues.map(v => `<option value="${v.id}"${v.id === sel ? ' selected' : ''}>${ico(v)} ${esc(v.name)}${v.id === B.room.node ? ' (my room)' : ''}</option>`).join('');
+  return navHead() + `
+  <div class="card ft"><div class="stack">
+    <div><label for="from">From</label><select id="from">${opts(S.from)}</select></div>
+    <div><label for="to">To</label><select id="to">${opts(S.to)}</select></div></div>
+    <button class="go" data-act="swap" aria-label="Swap start and destination">${icon('swap')}</button></div>
+  <div class="map">${mapSvg(S.from === S.to ? null : r)}</div>
+  ${S.from === S.to ? '<p class="empty">Pick two different places to see a route.</p>' : `
+  <div class="rinfo"><div><b>${r.min} min walk</b><small>${r.m} m · via ${esc(r.via.slice(0, 2).join(', '))}</small></div><button class="btn pri" data-act="steps">${icon('walk')}Hide steps</button></div>
+  <ol class="steps" id="steps">${stepsFor(r)}</ol>`}
+  <h3>Find a venue</h3>
+  <div class="list">${B.venues.filter(v => v.type === 'venue').map(v => `<div class="li"><span class="vi" aria-hidden="true">${ico(v)}</span><div class="t"><b>${esc(v.name)}</b><small>${esc(v.blurb)} · ${esc(walkTo(v.id))}</small></div><button class="btn" data-to="${v.id}">Go</button></div>`).join('')}</div>`;
+}
+const navHead = () => `<h2>${t('Navigation')}</h2><div class="seg"><button data-mode="on" aria-pressed="${S.mode === 'on'}">${t('On the property')}</button><button data-mode="drives" aria-pressed="${S.mode === 'drives'}">Game drives</button><button data-mode="off" aria-pressed="${S.mode === 'off'}">${t('Area')}</button></div>`;
+const ANIMALS = ['Leopard','Lion','Elephant','Buffalo','Cheetah','Wild dog','Hippo','Giraffe','Birds'];
+function drives() {
+  const list = (B.drives || []).filter(d => !S.animal || d.animals.includes(S.animal));
+  return navHead() + `<p style="margin:0 0 10px;font-size:14px">Popular self-drive routes from camp. Pick an animal to see where guests most often find it.</p>
+  <div class="card" style="margin-bottom:12px;font-size:14px;border-color:var(--a)"><b>Little or no signal in the park.</b> Before you drive out, save the area in the Google Maps app: tap your profile picture, then Offline maps, then Select your own map, and cover the roads you plan to drive.</div>
+  <div class="chips">${ANIMALS.map(a => `<button data-animal="${a}" aria-pressed="${S.animal === a}">${a}</button>`).join('')}</div>
+  <div class="list">${list.length ? list.map(d => `<div class="card">${pic('drive-' + d.name, S.animal && d.animals.includes(S.animal) ? S.animal : d.animals[0])}<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">${esc(d.name)}</b><small style="display:block;color:var(--mut);font-size:13px">${esc(d.roads)} · about ${d.km} km · ${esc(d.hrs)} · best: ${esc(d.best)}</small></div>
+    <a class="go" href="${esc(gmap(d.q))}" target="_blank" rel="noopener" aria-label="Open ${esc(d.name)} in Google Maps">${icon('car')}</a></div>
+    <p style="margin:8px 0;font-size:14px">${esc(d.note)}</p>
+    <div class="chips" style="margin:0">${d.animals.map(a => `<span class="pill" style="background:${a === S.animal ? 'var(--p)' : 'var(--soft)'};color:${a === S.animal ? 'var(--onp)' : 'var(--ink)'};font-size:12px">${esc(a)}</span>`).join('')}</div></div>`).join('') : '<p class="empty">No route listed for that animal yet.</p>'}</div>
+  <div class="card" style="margin-top:12px;font-size:14px"><b>Before you go</b><br>${esc(B.gates || '')} Stay in your vehicle except at marked sites. Sightings are never guaranteed.</div>
+  <p class="note">Rhino sightings are never shown in the app, to help protect them. Signposts on the camp maps are sample wording. Routes come from public self-drive guides for the Skukuza area. Distances and times are rough, and animals move daily. In the live app, rangers could update this list.</p>`;
+}
+
+function dining() {
+  const now = new Date(), tm = now.getHours() * 60 + now.getMinutes();
+  const meals = B.meals.map(([n, a, b]) => `<div class="${tm >= hm(a) && tm < hm(b) ? 'now' : ''}">${esc(n)}${tm >= hm(a) && tm < hm(b) ? ' · now' : ''}<b>${esc(a)}–${esc(b)}</b></div>`).join('');
+  const outs = B.venues.filter(v => v.type === 'dining'), f = outs[0];
+  const st = v => { const o = isOpen(v, now); return o ? '<span class="open">Open now</span>' : '<span class="closed">Closed now</span>'; };
+  return `<h2>${t('Dining')}</h2><p class="eyebrow" style="font-weight:400;margin:-8px 0 12px">Today, ${esc(fmtD(now))}</p>
+  <div class="meals">${meals}</div>
+  <div class="feature"><div class="ph">${pic('rest', 'restaurant', '')}${photos.rest ? '' : '<span>Illustration</span>'}</div><div class="bd">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(f.name)}</b>${st(f)}</div>
+    <small style="color:var(--mut)">${esc(f.blurb)} · ${esc(walkTo(f.id))}</small>
+    <div class="bt"><button class="btn" data-act="menu" data-v="${f.id}">View menu</button><button class="btn pri" data-to="${f.id}">Directions</button></div></div></div>
+  <h3>On the property</h3>
+  <div class="list">${outs.slice(1).map(v => `<div class="li">${pic('venue-' + v.id, 'restaurant', 'sw')}<div class="t"><b>${esc(v.name)}</b><small>${esc(v.hours)} · ${esc(v.blurb)} · ${esc(walkTo(v.id))}</small>${st(v)}</div><button class="go" data-to="${v.id}" aria-label="Directions to ${esc(v.name)}">${icon('walk')}</button></div>`).join('')}</div>
+  ${(B.newPlaces || []).filter(v => v.type === 'dining').map(v => `<div class="li"><div class="t"><b>${esc(v.name)}</b><small>${esc(v.hours)}${v.hours && v.blurb ? ' · ' : ''}${esc(v.blurb)} · ask reception for directions</small></div>${v.menu ? `<button class="btn" data-act="menu" data-v="${esc(v.id)}">Menu</button>` : ''}</div>`).join('')}
+  <h3>Nearby, off the property</h3>
+  <div class="list">${B.nearbyFood.map(n => `<div class="li"><div class="t"><b>${esc(n.name)}</b><small>${esc(n.note)}</small></div><a class="go" href="${esc(gmap(n.q))}" target="_blank" rel="noopener" aria-label="Driving directions">${icon('car')}</a></div>`).join('')}</div>`;
+}
+
+function findRoom() {
+  const starts = B.venues.filter(v => v.id !== B.room.node && ['cgate','rec','fuel','shop','rest','deli','pool','pool2','conf','spa','camp'].includes(v.id));
+  if (!starts.some(v => v.id === S.roomFrom)) S.roomFrom = starts[0].id;
+  const r = route(S.roomFrom, B.room.node);
+  return `<h3>${t('Find my room')}</h3><p style="margin:-4px 0 8px;font-size:14px;color:var(--mut)">${t('Where are you now?')}</p>
+  <div class="chips">${starts.map(v => `<button data-rf="${v.id}" aria-pressed="${v.id === S.roomFrom}"><span aria-hidden="true">${ico(v)}</span> ${esc(v.name.replace(/ (&|and) .*/, ''))}</button>`).join('')}</div>
+  <div class="map" style="margin-top:0">${mapSvg(r)}</div>
+  <div class="rinfo"><div><b>${r.min} min walk</b><small>${r.m} m to ${esc(B.room.name)}</small></div><button class="btn pri" data-act="rsteps">${icon('walk')}Hide steps</button></div>
+  <ol class="steps" id="rsteps">${stepsFor(r)}</ol>`;
+}
+const STAT = {
+  'Awaiting confirmation': ['⏳', 'Waiting for the resort to confirm', 'You will hear here as soon as reception confirms your booking.'],
+  'Deposit outstanding': ['✅', 'Confirmed: deposit due', 'Your booking is confirmed. Pay the deposit with the link the resort sent you.'],
+  'Deposit paid': ['✅', 'Confirmed: deposit paid', 'The balance is paid at check-in.'],
+  'Balance due': ['💳', 'Balance due at check-in', ''],
+  'Paid in full': ['✅', 'Confirmed and paid in full', 'Nothing more to pay.'],
+  'Cancelled': ['✖️', 'Booking cancelled', 'Nothing more is charged. Call reception if this is a surprise.']
+};
+function stayCard() {
+  if (!stayCode) return `<section class="card" style="margin-bottom:12px"><b style="display:block;margin-bottom:4px">Have a booking code?</b><small style="color:var(--mut);display:block;margin-bottom:10px">Enter the code from your booking message to see your own stay here, live from reception.</small><form id="codeF" style="display:flex;gap:8px"><input id="codeI" class="fld" style="flex:1;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);min-height:44px;text-transform:uppercase" placeholder="e.g. K7QM-29XD" autocomplete="off" aria-label="Booking code"><button class="btn pri">Add</button></form></section>`;
+  if (!STAY) return `<section class="card" style="margin-bottom:12px"><b>Booking ${esc(fmtCode(stayCode))}</b><small style="display:block;color:var(--mut)">${stayMissing ? 'We could not find this booking. Check the code, or sign in to see it.' : DBC ? 'Looking up your booking…' : 'Sign in to see your booking live from reception.'}</small><button class="btn" style="margin-top:8px" data-act="unlinkStay">Use another code</button></section>`;
+  const x = STAY, st = STAT[x.status] || ['ℹ️', String(x.status || ''), ''];
+  const dep = Math.round((+x.amount || 0) * (+x.deposit || 50) / 100);
+  return `<section class="card" style="margin-bottom:12px;border-left:4px solid var(--p)"><div style="display:flex;gap:10px;align-items:flex-start"><span style="font-size:22px" aria-hidden="true">${st[0]}</span><div style="flex:1"><b style="display:block">${esc(st[1])}</b><small style="display:block;color:var(--mut)">Booking ${esc(x.ref || '')} · ${esc(x.unit || '')} · ${esc(fmtD(new Date(x.arrive + 'T12:00')))} to ${esc(fmtD(new Date(x.depart + 'T12:00')))}</small>
+    <small style="display:block;margin-top:4px">${esc(st[2])}</small>
+    ${x.status === 'Cancelled' ? '' : `<small style="display:block;margin-top:4px;font-weight:600">Total ${rands(+x.amount || 0)} · paid ${rands(+x.paid || 0)}${x.status === 'Deposit outstanding' ? ` · deposit ${rands(dep)} (${+x.deposit || 50}%)` : ''}</small>`}</div></div>
+    <p class="note" style="margin:8px 0 0">Updated live by reception. <button class="btn" style="border:0;background:none;padding:0;min-height:0;text-decoration:underline;font-weight:400" data-act="unlinkStay">Use another code</button></p></section>`;
+}
+const fmtCode = c => String(c).replace(/^(.{4})(.+)$/, '$1-$2');
+function stay() {
+  const k = booking();
+  return `<h2>${t('My Stay')}</h2>${stayCard()}
+  <div class="card room">${pic('room-' + B.room.name, 'room', 'sw')}<div><b>${esc(B.room.name)} · ${esc(B.room.view)}</b><small style="display:block;color:var(--mut);font-size:13px">${esc(B.room.features)}</small><small style="font-weight:600;font-size:13px">${esc(fmtD(k.ci))} ${esc(B.times.checkIn)} → ${esc(fmtD(k.co))} ${esc(B.times.checkOut)}</small></div></div>
+  ${findRoom()}
+  ${ci.done ? `<section class="code"><div class="top">Gate access code <span class="pill">● Synced with main gate</span></div>
+    <div class="num" aria-label="Gate code ${esc(B.room.gate.split('').join(' '))}">${esc(B.room.gate.slice(0,3))} ${esc(B.room.gate.slice(3))}</div>
+    <p>Generated for your booking · valid ${esc(fmtD(k.ci))} ${esc(B.times.checkIn)} to ${esc(fmtD(k.co))} ${esc(B.times.checkOut)} · expires at check-out <span class="pro">PRO</span></p>
+    <button class="btn acc" data-copy="${esc(B.room.gate)}" data-msg="Gate code copied">${t('Copy code')}</button></section>` : checkinCard()}
+  <section class="card wifi"><dl style="margin:0"><dt style="font-weight:600;color:var(--ink);font-size:15px;margin-bottom:6px">${t('Room Wi-Fi')}</dt><dt>Network</dt><dd>${esc(B.room.wifiSsid)}</dd><dt>Password</dt><dd>${esc(B.room.wifiPass)}</dd>
+    <button class="btn" data-copy="${esc(B.room.wifiPass)}" data-msg="Wi-Fi password copied">${t('Copy password')}</button></dl>
+    <div class="qr"><div id="qr"></div>Scan to join</div></section>
+  <div class="grid2">
+    <button data-act="privacy">${t('Privacy and alerts')}</button>
+    <button data-act="late">${t('Request late check-out')}</button>
+    <button data-act="chat">${t('Chat with reception')} <span class="pro">PRO</span></button>
+    <button data-act="rules">${t('House rules')}</button>
+    <button data-act="sos">${t('Emergency contacts')}</button>
+  </div>
+  ${feedbackCard()}
+  <p class="note">Every unit has its own Wi-Fi network, and its password changes for each stay. Sample room, code and Wi-Fi. In the live app the gate code comes from the access-control system and appears shortly before arrival.</p>`;
+}
+
+function offers() {
+  const f = [...S.filters];
+  const rooms = B.rooms.filter(r => f.every(t => r.tags.includes(t)));
+  const now = new Date(), sea = season(now);
+  const tabs = `<h2>${t('Offers')}</h2><div class="seg" style="grid-template-columns:1fr 1fr"><button data-otab="offers" aria-pressed="${S.otab !== 'mine'}">${t('Offers')}</button><button data-otab="mine" aria-pressed="${S.otab === 'mine'}">${t('My bookings')}${upcoming().length ? ` (${upcoming().length})` : ''}</button></div>`;
+  if (S.otab === 'mine') return tabs + myBookings();
+  return `${tabs}
+  <section class="big"><span class="tag">${esc(B.bigOffer.tag)}</span><b>${esc(B.bigOffer.title)}</b><p>${esc(B.bigOffer.text)}</p><button class="btn" data-act="promo" data-v="${esc(B.bigOffer.title)}">Book with this offer</button></section>
+  <div class="list" style="margin-top:12px">${B.promos.map(p => `<div class="li"><div class="t"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small>${p.slots ? `<small style="color:var(--ink);font-weight:600">${esc(nextSlot(p))}</small>` : ''}</div><button class="btn" data-act="promo" data-v="${esc(p.title)}">${esc(p.cta)}</button></div>`).join('')}</div>
+  <h3>${t('Choose your room')}</h3>
+  <div class="chips">${B.amenities.map(a => `<button data-chip="${esc(a)}" aria-pressed="${S.filters.has(a)}">${esc(a)}</button>`).join('')}</div>
+  <div class="card" style="font-size:14px;margin-bottom:10px"><b>${esc(sea)} season rates today.</b> Peak: 9 Dec to 12 Jan and 19 Mar to 31 Oct. Normal: the rest of the year.</div>
+  <div class="list">${rooms.length ? rooms.map(r => `<div class="li">${pic('room-' + r.name, 'room', 'sw')}<div class="t"><b>${esc(r.name)}</b><small>${esc(r.tags.join(' · '))} · Sleeps ${r.sleeps} · own Wi-Fi</small><small>Normal ${rands(r.normal)} · Peak ${rands(r.peak)}</small></div><button class="btn" data-act="room" data-v="${esc(r.name)}"><span class="price">${rands(rate(r, now))}</span>/night</button></div>`).join('') : '<p class="empty">No room has all of those. Remove a filter.</p>'}</div>
+  <p class="note">Normal rates are the public 2026/27 "from" prices of a Kruger rest camp, per unit per night. Peak rates are published for campsites only; the rest add 30% as a guess. Payment would go through PayFast or Yoco.</p>`;
+}
+
+/* ---------- notifications ---------- */
+const NCATS = [['all','All'],['dining','Dining'],['times','Times'],['sightings','Sightings'],['reminders','Reminders'],['requests','Requests']];
+const NICON = { dining:'🍽️', times:'🕒', sightings:'🐾', reminders:'⏰', requests:'✅' };
+const ago = m => m < 1 ? 'Just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+const T0 = Date.now();
+// Sample feed. In the live app these come from the owner dashboard, rangers and the booking system. Rhino sightings are never posted.
+let NOTES = [
+  { id:'n1', cat:'sightings', title:'Leopard on the H4-1', body:'Seen in a tree about 3 km before Nkuhlu picnic site.', at:T0 - 15 * 60000, act:['drives','Leopard','Show route'] },
+  { id:'n2', cat:'dining', title:'New dinner menu at Riverside Restaurant', body:'Summer menu with braaied kingklip and a vegetarian potjie.', at:T0 - 22 * 60000, act:['menu','rest','View menu'] },
+  { id:'n3', cat:'requests', title:'Late check-out confirmed', body:'You can stay in Bungalow 14 until 12:00 on your last day.', at:T0 - 35 * 60000 },
+  { id:'n4', cat:'times', title:'Breakfast starts earlier', body:'From tomorrow, breakfast runs 06:30–10:30 for early game drives.', at:T0 - 60 * 60000, act:['go','dining','See meal times'] },
+  { id:'n5', cat:'times', title:'Camp gate closes at 18:30 tonight', body:'Plan to be back in camp before then. Late arrivals are fined.', at:T0 - 2 * 3600000 },
+  { id:'n6', cat:'dining', title:'Pizza oven closed tonight', body:'Station Bar & Deli serves the rest of its menu as usual.', at:T0 - 3 * 3600000 },
+  { id:'n7', cat:'sightings', title:'Wild dogs on the S1', body:'A pack of about 12 near the Doispane road this morning.', at:T0 - 4 * 3600000, act:['drives','Wild dog','Show route'] },
+  { id:'n8', cat:'requests', title:'Sunset game drive booked', body:'Tomorrow at 16:30 for 2 people. Meet at reception 15 minutes early.', at:T0 - 5 * 3600000 }
+];
+let readIds = new Set(store.get('rgapp-read') || []);
+const unread = (cat = 'all') => NOTES.filter(n => !readIds.has(n.id) && (cat === 'all' || n.cat === cat)).length;
+const markRead = ids => { ids.forEach(i => readIds.add(i)); store.set('rgapp-read', [...readIds]); };
+function notify(cat, title, body) { NOTES.unshift({ id: 'u' + Date.now() + Math.random(), cat, title, body, at: Date.now() }); if (!(consent && consent.cats && consent.cats[cat] === false)) toast(title); if (S.tab === 'home' || S.tab === 'alerts') render(); }
+function latestBanner() {
+  const n = NOTES.filter(x => !readIds.has(x.id)).sort((a, b) => b.at - a.at)[0];
+  if (!n) return '';
+  return `<button class="news" data-go="alerts"><span style="font-size:22px" aria-hidden="true">${NICON[n.cat]}</span><span style="flex:1"><b>${esc(n.title)}</b><small>${unread()} new notification${unread() > 1 ? 's' : ''} · tap to see all</small></span></button>`;
+}
+function alerts() {
+  S.ncat = S.ncat || 'all';
+  const list = NOTES.filter(n => S.ncat === 'all' || n.cat === S.ncat).sort((a, b) => b.at - a.at);
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="ib" data-go="home" aria-label="Back to home">←</button><h2 style="margin:0;flex:1">${t('Notifications')}</h2><button class="ib" data-act="privacy" aria-label="Alert settings">${icon('gear')}</button>${unread() ? `<button class="btn" data-act="readAll">${t('Mark all read')}</button>` : ''}</div>
+  <div class="ntabs" role="tablist">${NCATS.map(([k, l]) => `<button role="tab" data-ncat="${k}" aria-pressed="${S.ncat === k}">${k === 'all' ? '' : NICON[k] + ' '}${l}${unread(k) ? `<span class="c">${unread(k)}</span>` : ''}</button>`).join('')}</div>
+  <div class="list">${list.length ? list.map(n => `<div class="nt${readIds.has(n.id) ? '' : ' unread'}"><span style="font-size:22px" aria-hidden="true">${NICON[n.cat]}</span><div class="t"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${ago(Math.round((Date.now() - n.at) / 60000))}</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${n.act ? `<button class="btn" data-nact="${n.id}">${esc(n.act[2])}</button>` : ''}${readIds.has(n.id) ? '' : `<button class="btn" style="border:0;background:var(--soft)" data-nread="${n.id}">Mark read</button>`}</div></div>${readIds.has(n.id) ? '' : '<span class="dot" aria-label="Unread"></span>'}</div>`).join('') : '<p class="empty">Nothing here yet.</p>'}</div>
+  <p class="note">Sample notifications. In the live app guests also get these as phone push alerts (Pro tier), and choose which kinds they want. Rhino sightings are never shared.</p>`;
+}
+
+/* ---------- language (Afrikaans and isiZulu are drafts for native speakers to check) ---------- */
+const LANGS = { en:'English', af:'Afrikaans', zu:'isiZulu' };
+const L = {
+  af: { Home:'Tuis', Navigation:'Navigasie', Dining:'Eet', 'My Stay':'My verblyf', Offers:'Aanbiedinge', Notifications:'Kennisgewings', Welcome:'Welkom', Promotions:'Promosies', 'See all':'Sien alles', 'Quick access':'Vinnige toegang', 'Getting here':'Hoe om hier te kom', 'Find my room':'Vind my kamer', 'Where are you now?':'Waar is jy nou?', 'Check-in':'Inboek', 'Check-out':'Uitboek', 'Request late check-out':'Vra om later uit te boek', Directions:'Aanwysings', 'Room Wi-Fi':'Kamer-Wi-Fi', 'Find a venue':'Vind \'n plek', 'Book a room':'Bespreek \'n kamer', 'Game drives':'Wildritte', "What's on":'Wat gebeur', 'Check in online':'Boek aanlyn in', 'How was your stay?':'Hoe was jou verblyf?', 'Choose your room':'Kies jou kamer', 'Mark all read':'Merk alles gelees', 'House rules':'Huisreëls', 'Emergency contacts':'Noodkontakte', 'Chat with reception':'Gesels met ontvangs', 'Copy code':'Kopieer kode', 'Copy password':'Kopieer wagwoord', Language:'Taal', 'On the property':'Op die terrein', Area:'Omgewing', 'Meal times':'Etenstye', 'Privacy and alerts':'Privaatheid en kennisgewings', 'My bookings':'My besprekings', Reminders:'Herinneringe', 'Online check-in not done yet':'Aanlyn inboek nog nie gedoen nie', 'Takes about 2 minutes':'Neem omtrent 2 minute' },
+  zu: { Home:'Ekhaya', Navigation:'Izikhombisi', Dining:'Ukudla', 'My Stay':'Ukuhlala kwami', Offers:'Okunikezwayo', Notifications:'Izaziso', Welcome:'Siyakwamukela', Promotions:'Okukhethekile', 'See all':'Bona konke', 'Quick access':'Ukufinyelela okusheshayo', 'Getting here':'Ukufika lapha', 'Find my room':'Thola igumbi lami', 'Where are you now?':'Ukuphi manje?', 'Check-in':'Ukungena', 'Check-out':'Ukuphuma', 'Request late check-out':'Cela ukuphuma kamuva', Directions:'Izikhombisi-ndlela', 'Room Wi-Fi':'I-Wi-Fi yegumbi', 'Find a venue':'Thola indawo', 'Book a room':'Bhuka igumbi', 'Game drives':'Ukubuka izilwane', "What's on":'Okwenzekayo', 'Check in online':'Ngena ku-inthanethi', 'How was your stay?':'Ukuhlala kwakho bekunjani?', 'Choose your room':'Khetha igumbi lakho', 'Mark all read':'Konke kufundiwe', 'House rules':'Imithetho yendawo', 'Emergency contacts':'Izinombolo eziphuthumayo', 'Chat with reception':'Xoxa ne-reception', 'Copy code':'Kopisha ikhodi', 'Copy password':'Kopisha iphasiwedi', Language:'Ulimi', 'On the property':'Endaweni', Area:'Indawo ezungezile', 'Meal times':'Izikhathi zokudla', 'Privacy and alerts':'Ubumfihlo nezaziso', 'My bookings':'Okubhukile kwami', Reminders:'Izikhumbuzo', 'Online check-in not done yet':'Awukangeni ku-inthanethi okwamanje', 'Takes about 2 minutes':'Kuthatha cishe imizuzu emi-2' }
+};
+let lang = store.get('rgapp-lang') || 'en';
+const t = s => (L[lang] && L[lang][s]) || s;
+
+/* ---------- notice banner: load-shedding, outages, emergencies (set by the owner) ---------- */
+const NOTICES = {
+  none: null,
+  power: { icon:'⚡', tone:'warn', title:'Load-shedding today, 16:00–18:30 (Stage 2)', body:'Reception, Wi-Fi, lights and the restaurant run on backup power. Plugs, air-con and kettles in rooms are off during this time.' },
+  water: { icon:'💧', tone:'warn', title:'Water off in some rooms, 10:00–13:00', body:'Planned maintenance. Free bottled water at reception.' },
+  storm: { icon:'🚨', tone:'alert', title:'Severe weather warning from 15:00', body:'Thunderstorms and strong wind expected. Stay indoors and away from water. Call reception if you need help.' }
+};
+let noticeKey = store.get('rgapp-notice') || 'power';
+function noticeBanner() {
+  if (LIVE) return B.notice && !S.noticeHidden ? `<div class="notice warn" role="status"><span style="font-size:22px" aria-hidden="true">📢</span><div style="flex:1"><b>${esc(B.notice)}</b><small>From ${esc(B.short)} reception</small></div><button class="x" data-act="hideNotice" aria-label="Hide notice">×</button></div>` : '';
+  const n = NOTICES[noticeKey]; if (!n || S.noticeHidden) return '';
+  return `<div class="notice ${n.tone}" role="${n.tone === 'alert' ? 'alert' : 'status'}"><span style="font-size:22px" aria-hidden="true">${n.icon}</span><div style="flex:1"><b>${esc(n.title)}</b><small>${esc(n.body)}</small></div><button class="x" data-act="hideNotice" aria-label="Hide notice">×</button></div>`;
+}
+
+/* ---------- POPIA privacy consent and alert opt-in ---------- */
+let consent = store.get('rgapp-consent');
+function privacySheet(first) {
+  S.privFirst = first;
+  const cats = NCATS.filter(c => c[0] !== 'all'), c = consent || { cats: {}, marketing: false };
+  sheet(first ? 'Welcome! Your privacy' : t('Privacy and alerts'), `
+    <label class="fld"><span>🌐 ${t('Language')}</span><select id="langSel">${Object.entries(LANGS).map(([k, n]) => `<option value="${k}"${k === lang ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p style="margin-top:0;font-size:14px">${esc(B.name)} uses your booking details, and the ID you give at online check-in, only to run your stay: check-in, your gate code, bookings and payments. We never sell your details. You can ask to see, correct or delete them at any time. This follows South Africa's Protection of Personal Information Act (POPIA).</p>
+    <details style="font-size:14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Read the full privacy notice</summary><ul class="rules" style="margin-top:8px"><li>What we collect: name, contact details, booking, ID number at check-in, vehicle registration and payment confirmation. Never your card number.</li><li>Why: to check you in, issue your gate code, take bookings and keep you safe.</li><li>Who sees it: the resort's staff and the app's service providers, under contract.</li><li>How long: until 12 months after your stay, unless the law requires longer.</li><li>Your rights: see, correct or delete your details, and say no to marketing. Ask the information officer at reception.</li></ul></details>
+    <b style="font-size:15px">Push alerts to your phone</b>
+    <div class="list" style="margin:8px 0 12px">${cats.map(([k, l]) => `<label class="li tog"><span style="font-size:20px" aria-hidden="true">${NICON[k]}</span><div class="t"><b>${esc(l)}</b></div><input type="checkbox" data-cat="${k}"${c.cats[k] === false ? '' : ' checked'}></label>`).join('')}
+      <label class="li tog"><span style="font-size:20px" aria-hidden="true">📣</span><div class="t"><b>Special offers</b><small>Marketing messages. Off unless you turn it on.</small></div><input type="checkbox" id="mkt"${c.marketing ? ' checked' : ''}></label></div>
+    ${first ? '<label class="li tog" style="margin-bottom:12px"><input type="checkbox" id="agree"><div class="t"><b>I have read and agree to the privacy notice</b></div></label>' : ''}
+    <button class="btn pri w" data-act="saveConsent">${first ? 'Continue' : 'Save'}</button>
+    ${first ? '' : '<button class="btn w" style="margin-top:8px" data-act="delData">Delete my details from this phone</button>'}
+    <p class="note">Sample privacy notice. Each resort adds its own notice and information officer.</p>`);
+}
+
+/* ---------- online check-in: issues the gate code ---------- */
+let ci = store.get('rgapp-checkin') || {};
+function checkinSheet() {
+  sheet('Online check-in', `<p style="margin-top:0;font-size:14px">Skip the queue at reception. As soon as you finish, your gate code is issued. It works from ${esc(B.times.checkIn)} on arrival day until check-out.</p>
+  <form id="ciF" novalidate>
+    <label class="fld"><span>Full name, as on your ID</span><input id="ciName" autocomplete="name" value="${esc(B.guest.first)} "></label>
+    <label class="fld"><span>SA ID or passport number</span><input id="ciId" autocomplete="off" inputmode="text"></label>
+    <label class="fld"><span>Photo of your ID (optional)</span><input type="file" id="ciPhoto" accept="image/*"></label>
+    <label class="fld"><span>Vehicle registration, for the gate</span><input id="ciReg" autocomplete="off" placeholder="For example ND 123-456"></label>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><label class="fld"><span>Arrival time</span><select id="ciArr">${['12:00','13:00','14:00','15:00','16:00','17:00','18:00','After 18:00'].map(x => `<option${x === '15:00' ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+    <label class="fld"><span>Guests</span><select id="ciN">${[1,2,3,4,5,6].map(n => `<option${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <label class="li tog" style="margin-bottom:12px"><input type="checkbox" id="ciOk"><div class="t"><b>${esc(B.name)} may use these details for my stay</b><small>As set out in the privacy notice (POPIA).</small></div></label>
+    <p id="ciErr" class="empty" style="color:#c62828" hidden></p>
+    <button class="btn pri w">Complete check-in</button></form>
+  <p class="note">Demo: your ID number and photo are not saved or sent anywhere.</p>`);
+}
+const checkinCard = () => `<section class="code"><div class="top">${esc(B.codeLabel || 'Gate access code')}</div><p style="margin:10px 0 12px;opacity:1">Check in online and your code appears here straight away.</p><button class="btn acc" data-act="checkin">${t('Check in online')}</button></section>`;
+
+/* ---------- feedback after the stay (everyone is offered the Google review link) ---------- */
+function feedbackCard() {
+  const g = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(B.name)}`;
+  const google = `<a class="btn${S.stars >= 4 ? ' pri' : ''}" href="${esc(g)}" target="_blank" rel="noopener">Review us on Google</a>`;
+  const body = !S.stars ? '<p style="margin:6px 0 0;font-size:14px;color:var(--mut)">Tap a star. In the live app this appears after check-out.</p>'
+    : S.stars >= 4 ? `<p style="font-size:14px">Thank you! Would you share that on Google? It helps other guests find us.</p>${google}`
+    : `<p style="font-size:14px">Sorry we fell short. Tell the manager what went wrong and they'll get back to you. You're also welcome to review us on Google.</p><label class="fld"><span>What could we do better?</span><textarea id="fbT" rows="3"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="fbSend">Send to the manager</button>${google}</div>`;
+  return `<h3>${t('How was your stay?')}</h3><div class="card"><div class="stars" role="group" aria-label="Rate your stay">${[1,2,3,4,5].map(n => `<button data-star="${n}" aria-label="${n} star${n > 1 ? 's' : ''}" aria-pressed="${(S.stars || 0) >= n}">★</button>`).join('')}</div>${body}</div>`;
+}
+
+/* ---------- checkout: deposits and payments (simulated PayFast / Yoco) ---------- */
+function paySheet(x) { S.pay = x; S.payDep = !!x.deposit; S.payM = S.payM || 'payfast'; drawPay(); }
+function drawPay() {
+  const x = S.pay, dep = Math.round(x.amount * (B.deposit || 50) / 100 / 10) * 10, now = S.payDep ? dep : x.amount;
+  sheet('Payment', `<div class="card" style="margin-bottom:12px"><b>${esc(x.title)}</b><small style="display:block;color:var(--mut)">${esc(x.detail)}</small><div style="display:flex;justify-content:space-between;margin-top:8px;font-weight:700"><span>Total</span><span>${rands(x.amount)}</span></div></div>
+  ${x.deposit ? `<div class="fld"><span>How much now?</span><div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:4px"><button data-act="dep" data-v="1" aria-pressed="${S.payDep}">${B.deposit || 50}% deposit · ${rands(dep)}</button><button data-act="dep" data-v="0" aria-pressed="${!S.payDep}">Pay in full</button></div>${S.payDep ? `<small style="color:var(--mut)">The rest, ${rands(x.amount - dep)}, is paid at check-in.</small>` : ''}</div>` : ''}
+  <div class="fld"><span>Pay with</span><div class="list">${[['payfast','PayFast','Card, Instant EFT, SnapScan, Zapper'],['yoco','Yoco','Card, Apple Pay, Google Pay']].map(([k, n, d]) => `<button class="li payopt" data-act="payM" data-v="${k}" aria-pressed="${S.payM === k}"><div class="t"><b>${n}</b><small>${d}</small></div><span class="radio"></span></button>`).join('')}</div></div>
+  <button class="btn pri w" data-act="payNow">Pay ${rands(now)}</button>
+  <p class="note">Demo checkout: no money moves and no card details are asked for. The live app hands over to the PayFast or Yoco secure payment page.</p>`);
+}
+function payNow() {
+  const x = S.pay, dep = Math.round(x.amount * (B.deposit || 50) / 100 / 10) * 10, now = S.payDep ? dep : x.amount, via = S.payM === 'yoco' ? 'Yoco' : 'PayFast';
+  sheet('Payment', `<p style="text-align:center;margin:40px 0">Connecting to ${via}…</p>`);
+  setTimeout(() => {
+    const ref = (B.short || 'RES').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() + '-' + rand(6);
+    sheet('Payment successful', `<p style="font-size:44px;text-align:center;margin:8px 0">✅</p><div class="card" style="font-size:14px"><b>${esc(x.title)}</b><br>${esc(x.detail)}<br>Paid ${rands(now)} with ${via}${S.payDep ? ` · ${rands(x.amount - now)} due at check-in` : ''}<br>Reference ${ref}</div><button class="btn pri w" style="margin-top:12px" data-act="close">Done</button><p class="note">Demo payment. Nothing was charged.</p>`);
+    notify('requests', `Payment received: ${rands(now)}`, `${x.title} · ${x.detail} · ref ${ref}. (Demo)`);
+    addBooking({ ref, title: x.title, kind: x.kind || 'activity', date: x.date, time: x.time, ppl: x.ppl, nights: x.nights, total: x.amount, paid: now, via, status: 'Confirmed', meet: x.meet, bring: x.bring, dur: x.dur });
+    if (S.tab === 'offers') render();
+  }, 1200);
+}
+
+/* ---------- my bookings ---------- */
+let bookings = store.get('rgapp-bookings');
+function seedBookings() { if (bookings) return; const p = B.promos.find(x => x.slots), d = new Date(); d.setDate(d.getDate() + 1);
+  bookings = p ? [{ ref: (B.short || 'RES').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() + '-204781', title: p.title, kind: 'activity', date: ymd(d), time: p.slots[1] || p.slots[0], ppl: 2, total: p.per === 'person' ? p.price * 2 : p.price, paid: p.per === 'person' ? p.price * 2 : p.price, via: 'PayFast', status: 'Confirmed', meet: p.meet, bring: p.bring, dur: p.dur, sample: true }] : []; }
+let _ub = null;
+const saveBookings = () => store.set('rgapp-bookings', bookings);
+const bWhen = b => { const d = new Date(b.date + 'T12:00'), td = ymd(new Date()), tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const full = d.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }).replace(',', '');
+  return (b.date === td ? `Today, ${full}` : b.date === ymd(tm) ? `Tomorrow, ${full}` : full) + (b.time ? ` at ${b.time}` : ''); };
+/* reminders: the day before and an hour before each booking (rooms: 2 days before, to check in online) */
+const bStart = b => { const [y, m, dd] = b.date.split('-').map(Number), [h, mi] = (b.time || B.times.checkIn).split(':').map(Number); return new Date(y, m - 1, dd, h, mi); };
+function remindersFor(b) {
+  const st = bStart(b).getTime(), H = 3600000;
+  if (b.kind === 'room' || b.kind === 'stay') return [{ id: 'r48-' + b.ref, at: st - 48 * H, title: `Your stay starts in 2 days`, body: `${b.title}, ${bWhen(b)}. Check in online to get your gate code before you arrive.` }, { id: 'r24-' + b.ref, at: st - 24 * H, title: `See you tomorrow!`, body: `${b.title}. Check-in from ${B.times.checkIn}.` }];
+  const v = b.meet && B.venues.find(x => x.id === b.meet);
+  return [{ id: 'r24-' + b.ref, at: st - 24 * H, title: `Reminder: ${b.title} tomorrow`, body: `${bWhen(b)}${b.ppl ? `, ${b.ppl} ${b.ppl > 1 ? 'people' : 'person'}` : ''}.${v ? ` Meet at ${v.name}.` : ''}` }, { id: 'r1-' + b.ref, at: st - H, title: `${b.title} starts in 1 hour`, body: `${bWhen(b)}.${v ? ` Head to ${v.name} now.` : ''}${b.bring ? ' ' + b.bring : ''}` }];
+}
+function checkReminders(quiet) {
+  const now = Date.now(); let added = 0;
+  bookings.filter(b => b.status === 'Confirmed').forEach(b => remindersFor(b).forEach(r => {
+    if (r.at <= now && bStart(b).getTime() > now && !NOTES.some(n => n.id === r.id)) { NOTES.unshift({ id: r.id, cat: 'reminders', title: r.title, body: r.body, at: Math.max(r.at, now - 3600000), act: ['bk', b.ref, 'View booking'] }); added++; if (!quiet && !(consent && consent.cats && consent.cats.reminders === false)) toast(r.title); }
+  }));
+  if (added && (S.tab === 'home' || S.tab === 'alerts')) render();
+}
+const upcoming = () => bookings.filter(b => b.status !== 'Cancelled' && b.date >= ymd(new Date())).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+function bookingCard(b) {
+  const v = b.meet && B.venues.find(x => x.id === b.meet);
+  return `<button class="nt bk" data-bk="${esc(b.ref)}"><span style="font-size:22px" aria-hidden="true">${b.kind === 'room' ? '🛏️' : b.kind === 'stay' ? '🗓️' : '🎟️'}</span><div class="t"><b>${esc(b.title)}</b><p style="margin:2px 0">${esc(bWhen(b))}${b.ppl ? ` · ${b.ppl} ${b.ppl > 1 ? 'people' : 'person'}` : ''}${b.nights ? ` · ${b.nights} night${b.nights > 1 ? 's' : ''}` : ''}</p>${v ? `<small>Meet at ${esc(v.name)}</small> · ` : ''}<small>Ref ${esc(b.ref)}</small></div><span class="st ${b.status.toLowerCase()}">${esc(b.status)}</span></button>`;
+}
+function myBookings() {
+  const up = upcoming(), rest = bookings.filter(b => !up.includes(b));
+  return `${up.length ? `<div class="list">${up.map(bookingCard).join('')}</div>` : '<p class="empty">No bookings yet. Book an offer and it appears here.</p>'}
+  ${rest.length ? `<h3>Past and cancelled</h3><div class="list">${rest.map(bookingCard).join('')}</div>` : ''}
+  <p class="note">Tap a booking for all its details. ${bookings.some(b => b.sample) ? 'The first booking is a sample.' : ''}</p>`;
+}
+function bookingSheet(ref) {
+  const b = bookings.find(x => x.ref === ref); if (!b) return;
+  const v = b.meet && B.venues.find(x => x.id === b.meet);
+  const rows = [['Status', b.status], ['When', bWhen(b)], b.dur && ['Duration', b.dur], b.nights && ['Nights', b.nights], b.ppl && ['People', b.ppl], v && ['Meeting point', v.name], ['Total', rands(b.total)], ['Paid', b.paid ? `${rands(b.paid)} with ${b.via}` : 'Nothing yet'], b.total - b.paid > 0 && b.status !== 'Cancelled' && ['Still to pay', `${rands(b.total - b.paid)} at check-in`], ['Reference', b.ref]].filter(Boolean);
+  const canCancel = b.status !== 'Cancelled' && b.date >= ymd(new Date());
+  sheet(b.title, `<dl class="kv">${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('')}</dl>
+    ${b.bring ? `<div class="card" style="font-size:14px;margin:12px 0"><b>Good to know</b><br>${esc(b.bring)}</div>` : ''}
+    ${b.kind === 'room' ? `<div class="card" style="font-size:14px;margin:12px 0"><b>Good to know</b><br>Check-in from ${esc(B.times.checkIn)}, check-out by ${esc(B.times.checkOut)}. Check in online before you arrive to get your gate code.</div>` : ''}
+    ${b.status === 'Confirmed' && bStart(b) > new Date() ? `<div class="card" style="font-size:14px;margin:12px 0"><b>⏰ Reminders</b><br>${remindersFor(b).map(r => `${esc(new Date(r.at).toLocaleString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ''))}: ${esc(r.title)}`).join('<br>')}</div>` : ''}
+    <div class="grid2" style="margin-top:12px">${v ? `<button data-to="${v.id}">Show the way</button>` : ''}<button data-act="chat">Contact reception</button><button data-copy="${esc(b.ref)}" data-msg="Reference copied">Copy reference</button>${canCancel ? `<button data-act="bkCancel" data-v="${esc(b.ref)}" style="color:#c62828">Cancel booking</button>` : ''}</div>
+    <p class="note">Free cancellation up to 24 hours before. After that the resort's own policy applies. Sample policy.</p>`);
+}
+function addBooking(b) { bookings.unshift(b); saveBookings(); S.otab = 'mine'; setTimeout(() => checkReminders(false), 2500); }
+const nextUp = () => { const b = upcoming().find(x => x.kind !== 'room'); return b ? `<button class="news" style="border-left-color:var(--p)" data-bk="${esc(b.ref)}"><span style="font-size:22px" aria-hidden="true">🎟️</span><span style="flex:1"><b>Next up: ${esc(b.title)}</b><small>${esc(bWhen(b))}${b.meet ? ` · meet at ${esc((B.venues.find(x => x.id === b.meet) || {}).name || '')}` : ''}</small></span></button>` : ''; };
+
+const SCREENS = { home, navigate, dining, stay, offers, alerts };
+
+function render(focus) {
+  $('#screen').innerHTML = SCREENS[S.tab]();
+  $('#tabs').innerHTML = TABS.map(([id, label, ic]) => `<a href="#${id}"${S.tab === id ? ' aria-current="page"' : ''}>${icon(ic)}${t(label)}</a>`).join('');
+  if (S.tab === 'stay') drawQr();
+  initMaps();
+  if (focus) { $('#screen').scrollTop = 0; }
+}
+
+function drawQr() {
+  const el = $('#qr'); if (!el) return;
+  const data = `WIFI:T:WPA;S:${B.room.wifiSsid};P:${B.room.wifiPass};;`;
+  try { const q = qrcode(0, 'M'); q.addData(data); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); }
+  catch (e) { el.textContent = 'QR unavailable'; el.style.color = '#333'; }
+}
+
+/* ---------- sheets + toast ---------- */
+let lastFocus;
+function sheet(title, html) {
+  lastFocus = document.activeElement;
+  $('#sheetBody').innerHTML = `<div class="hd"><h2 id="shT">${esc(title)}</h2><button class="ib" data-act="close" aria-label="Close">${icon('x')}</button></div>${html}`;
+  $('#sheetBody').setAttribute('aria-labelledby', 'shT');
+  $('#sheet').hidden = false; initMaps(); $('#sheetBody').querySelector('[data-act=close]').focus();
+}
+function closeSheet() { $('#sheet').hidden = true; if (lastFocus) lastFocus.focus(); }
+let tt;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
+
+function quote() {
+  const r = B.rooms.find(x => x.name === S.room), el = $('#quote'); if (!r || !el) return;
+  const [y, m, dd] = S.arrive.split('-').map(Number); let tot = 0; const rows = [];
+  for (let i = 0; i < S.nights; i++) { const d = new Date(y, m - 1, dd + i); const p = rate(r, d); tot += p; rows.push(`<li>${esc(fmtD(d))}: ${esc(season(d))} ${rands(p)}</li>`); }
+  S.quoteTotal = tot;
+  el.innerHTML = `<div class="card" style="margin-bottom:12px;font-size:14px"><ul class="rules" style="margin-bottom:8px">${rows.join('')}</ul><b>Total ${rands(tot)}</b><br><small style="color:var(--mut)">Private Wi-Fi network for this unit: ${esc(r.wifi.replace('Amberwood', B.short.replace(/\s/g, '')))}. A new password is issued for each stay.</small></div>`;
+}
+/* ---------- offer time slots (places left are sample numbers, stable per date and slot) ---------- */
+function slotLeft(p, date, t) { let h = 0; for (const c of p.title + date + t) h = (h * 31 + c.charCodeAt(0)) % 997; return h % 4 === 0 ? 0 : 1 + h % p.cap; }
+function slotState(p, date, t) {
+  const d = new Date(date + 'T12:00'), now = new Date();
+  if (p.days && !p.days.includes(d.getDay())) return { off: true, why: 'Not offered this day' };
+  if (date === ymd(now) && hm(t) <= now.getHours() * 60 + now.getMinutes()) return { off: true, why: 'Started' };
+  const left = slotLeft(p, date, t); return left ? { left } : { off: true, why: 'Full' };
+}
+function nextSlot(p) {
+  if (!p.slots) return '';
+  for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() + i); const ds = ymd(d);
+    for (const t of p.slots) { const st = slotState(p, ds, t); if (!st.off) return `Next: ${i === 0 ? 'today' : i === 1 ? 'tomorrow' : fmtD(d)} ${t} · ${st.left} left`; } }
+  return 'Fully booked this week';
+}
+function promoSheet() {
+  const p = B.promos.find(x => x.title === S.promo) || { title: S.promo, stay: true };
+  if (p.info) return sheet(p.title, `<p style="margin-top:0">${esc(p.info)}</p><p style="font-size:14px;color:var(--mut)">${esc(p.sub)}</p><button class="btn pri w" data-copy="FESTIVEKIDS" data-msg="Code copied">Copy code</button><p class="note">Sample offer.</p>`);
+  if (p.stay || !p.slots) return sheet(p.title, `<p style="margin-top:0">Pick your arrival date and we'll hold the offer for you.</p><label class="fld"><span>Arrive</span><input type="date" id="pDate" value="${S.pDate}"></label><label class="fld"><span>Nights</span><select id="pNights"><option>3</option><option>4</option><option>5</option></select></label><button class="btn pri w" data-act="confirm">Request booking</button><p class="note">Terms and expiry are set by the resort. Sample offer.</p>`);
+  S.ppl = S.ppl || 2;
+  const chips = p.slots.map(t => { const st = slotState(p, S.pDate, t); return `<button class="slot" data-act="slot" data-v="${t}" aria-pressed="${S.slot === t}"${st.off ? ' disabled' : ''}><b>${t}</b><small>${st.off ? st.why : `${st.left} ${p.unit} left`}</small></button>`; }).join('');
+  const st = S.slot && slotState(p, S.pDate, S.slot);
+  sheet(p.title, `<p style="margin-top:0;color:var(--mut);font-size:14px">${esc(p.sub)}</p>
+    <label class="fld"><span>Date</span><input type="date" id="pDate" value="${S.pDate}" min="${ymd(new Date())}"></label>
+    <div class="fld"><span>Time slot</span><div class="slots">${chips}</div></div>
+    <label class="fld"><span>People</span><select id="pPpl">${[1,2,3,4,5,6].map(n => `<option${n === S.ppl ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <button class="btn pri w" data-act="bookSlot"${S.slot && st && !st.off && st.left >= S.ppl ? '' : ' disabled'}>${!S.slot ? 'Pick a time slot' : st.left < S.ppl ? `Only ${st.left} ${esc(p.unit)} left at ${esc(S.slot)}` : `Book ${esc(S.slot)}`}</button>
+    <p class="note">Places left are sample numbers. In the live app owners set the slots and capacity in the dashboard.</p>`);
+}
+function earlySheet() {
+  const k = booking(), gap = k.before ? k.mins : 120;
+  const fit = B.area.filter(a => a.mins && a.mins + a.km * 2 * 1.5 <= gap).sort((a, b) => a.km - b.km);
+  sheet('While you wait', `<p style="margin-top:0">Check-in is in ${esc(dur(gap))}. These fit the gap, counting the drive there and back.</p>
+    <div class="list">${fit.length ? fit.map(a => `<div class="li"><div class="t"><b>${esc(a.name)}</b><small>${esc(a.kind)} · ${a.km} km · allow ${dur(a.mins)}</small></div><a class="go" href="${esc(gmap(a.q))}" target="_blank" rel="noopener" aria-label="Directions">${icon('car')}</a></div>`).join('') : '<p class="empty">Not much fits in that time. Grab a coffee at reception.</p>'}</div>
+    <p class="note">${esc(B.times.luggage)}</p>`);
+}
+
+const photoSlots = () => [['rest', B.venues.find(v => v.type === 'dining').name], ['room-' + B.room.name, 'My room: ' + B.room.name], ...(B.drives || []).map(d => ['drive-' + d.name, 'Game drive: ' + d.name]), ...B.rooms.filter(r => r.name !== B.room.name).map(r => ['room-' + r.name, 'Room: ' + r.name])];
+function brandSheet() {
+  const c = B.colors;
+  const fonts = ['Fraunces','Outfit','Inter','Source Sans 3'];
+  const fo = (sel) => fonts.map(f => `<option${f === sel ? ' selected' : ''}>${f}</option>`).join('');
+  sheet('Brand settings', `<p style="margin-top:0;font-size:14px;color:var(--mut)">Owner preview. In the product this comes from the admin dashboard; every guest screen picks it up.</p>
+    <label class="fld"><span>Start from</span><select id="bPreset">${Object.keys(PRESETS).map(k => `<option value="${k}"${k === saved.preset ? ' selected' : ''}>${esc(PRESET_NAMES[k])}</option>`).join('')}</select></label>
+    <label class="fld"><span>Resort name</span><input id="bName" value="${esc(B.name)}" autocomplete="off"></label>
+    <label class="fld"><span>Guest first name (for the demo)</span><input id="bGuest" value="${esc(B.guest.first)}" autocomplete="off"></label>
+    <div class="row2"><label class="fld"><span>Main</span><input type="color" id="bP" value="${esc(c.primary)}"></label><label class="fld"><span>Accent</span><input type="color" id="bA" value="${esc(c.accent)}"></label><label class="fld"><span>Photo tone</span><input type="color" id="bS" value="${esc(c.photo)}"></label></div>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><label class="fld"><span>Heading font</span><select id="bHF">${fo(B.fonts.heading)}</select></label><label class="fld"><span>Body font</span><select id="bBF">${fo(B.fonts.body)}</select></label></div>
+    <label class="fld"><span>Notice banner on Home</span><select id="bNotice">${[['none','None'],['power','Load-shedding'],['water','Water outage'],['storm','Emergency: severe weather']].map(([k, n]) => `<option value="${k}"${k === noticeKey ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="grid2" style="margin-top:4px"><button data-act="bReset">Reset to preset</button><button data-act="bCopy">Copy brand config</button></div>
+    <h3>Photos</h3><p style="margin:0 0 10px;font-size:14px;color:var(--mut)">Until the resort adds its own photos, the app shows illustrations. Add a photo to any of these to see it in the app.</p>
+    <div class="list">${photoSlots().map(([k, n]) => `<label class="li" style="cursor:pointer"><div class="t"><b>${esc(n)}</b><small>${photos[k] ? 'Your photo' : 'Illustration'}</small></div><span class="btn">${photos[k] ? 'Replace' : 'Add photo'}</span><input type="file" accept="image/*" data-photo="${esc(k)}" style="position:absolute;opacity:0;width:1px;height:1px"></label>`).join('')}</div>
+    ${Object.keys(photos).length ? '<button class="btn w" style="margin-top:10px" data-act="pClear">Remove all my photos</button>' : ''}`);
+}
+function readBrandForm() {
+  saved.over = { name: $('#bName').value || 'Your Resort', short: ($('#bName').value || 'Resort').split(' ')[0], guest: { first: $('#bGuest').value || 'Guest' },
+    colors: { primary: $('#bP').value, accent: $('#bA').value, photo: $('#bS').value }, fonts: { heading: $('#bHF').value, body: $('#bBF').value } };
+  store.set('rgapp-brand', saved); applyBrand(); render();
+}
+
+/* ---------- events ---------- */
+function go(tab) { if (location.hash !== '#' + tab) location.hash = tab; else { S.tab = tab; render(true); } }
+function fromHash() { let h = location.hash.slice(1); if (h === 'drives') { S.mode = 'drives'; h = 'navigate'; } S.tab = SCREENS[h] ? h : 'home'; render(true); }
+window.addEventListener('hashchange', fromHash);
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button,[data-go]'); if (!b) return;
+  const d = b.dataset;
+  if (d.zoom) { if (d.zoom === 'reset') { Z.k = 1; applyZoom(); } else zoomBy(d.zoom === 'in' ? 1.6 : 1 / 1.6); return; }
+  if (d.ncat) { S.ncat = d.ncat; return render(); }
+  if (d.nread) { markRead([d.nread]); return render(); }
+  if (d.nact) { const n = NOTES.find(x => x.id === d.nact); markRead([n.id]); const [t, v] = n.act;
+    if (t === 'drives') { S.mode = 'drives'; S.animal = v; return go('navigate'); }
+    if (t === 'menu') { render(); const ve = B.venues.find(x => x.id === v); return sheet(ve.name, `<p style="margin-top:0">${esc(ve.menu || ve.blurb)}</p><p class="note">Sample menu text.</p>`); }
+    if (t === 'bk') { render(); return bookingSheet(v); }
+    if (t === 'go') return go(v); }
+  if (d.star) { S.stars = +d.star; return render(); }
+  if (d.otab) { S.otab = d.otab; return render(); }
+  if (d.bk) return bookingSheet(d.bk);
+  if (d.go) return go(d.go);
+  if (d.to) { S.mode = 'on'; S.from = B.room.node; S.to = d.to; closeSheet(); return go('navigate'); }
+  if (d.mode) { S.mode = d.mode; return render(); }
+  if (d.rf) { S.roomFrom = d.rf; return render(); }
+  if (d.animal) { S.animal = S.animal === d.animal ? null : d.animal; return render(); }
+  if (d.chip) { S.filters.has(d.chip) ? S.filters.delete(d.chip) : S.filters.add(d.chip); return render(); }
+  if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast(d.msg); } catch (err) { toast('Copy not allowed here: ' + d.copy); } return; }
+  const a = d.act;
+  if (a === 'close') closeSheet();
+  else if (a === 'readAll') { markRead(NOTES.map(n => n.id)); render(); }
+  else if (a === 'swap') { [S.from, S.to] = [S.to, S.from]; render(); }
+  else if (a === 'rsteps') { const s = $('#rsteps'); s.hidden = !s.hidden; b.lastChild.textContent = s.hidden ? 'Steps' : 'Hide steps'; }
+  else if (a === 'steps') { const s = $('#steps'); s.hidden = !s.hidden; b.lastChild.textContent = s.hidden ? 'Start route' : 'Hide steps'; }
+  else if (a === 'early') earlySheet();
+  else if (a === 'drives') { S.mode = 'drives'; go('navigate'); }
+  else if (a === 'find') sheet('Find a venue', `<div class="map">${mapSvg(null)}</div><div class="list" style="margin-top:12px">${B.venues.filter(v => v.type !== 'room').map(v => `<div class="li"><span class="vi" aria-hidden="true">${ico(v)}</span><div class="t"><b>${esc(v.name)}</b><small>${esc(v.hours)} · ${esc(walkTo(v.id))}</small></div><button class="btn" data-to="${v.id}">Go</button></div>`).join('')}</div>`);
+  else if (a === 'late') sheet('Late check-out', `<p style="margin-top:0">Standard check-out is ${esc(B.times.checkOut)}. Ask for more time and reception will confirm in the app.</p><label class="fld"><span>Leave at</span><select id="lateT"><option>11:00</option><option>12:00 (R250, sample)</option><option>14:00 (R450, sample)</option></select></label><button class="btn pri w" data-act="sendLate">Send request</button>`);
+  else if (a === 'sendLate') { const t = ($('#lateT').value || '').split(' ')[0]; closeSheet(); notify('requests', 'Late check-out request sent', `Asked to leave at ${t}. Reception will confirm here.`); setTimeout(() => notify('requests', 'Late check-out confirmed', `You can stay until ${t} on your last day. (Demo)`), 5000); }
+  else if (a === 'chat') sheet('Chat with reception', `<div class="card" style="font-size:14px;margin-bottom:12px"><b>Reception</b><br>Hi ${esc(B.guest.first)}, welcome to ${esc(B.short)}! Anything we can help with?</div><form id="chatF"><label class="fld"><span>Message</span><input id="chatM" placeholder="Type a message" autocomplete="off"></label><button class="btn pri w">Send</button></form><p class="note">Guest chat is a Pro feature. Messages here are simulated.</p>`);
+  else if (a === 'rules') sheet('House rules', `<ul class="rules">${B.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><p class="note">Sample rules.</p>`);
+  else if (a === 'sos') sheet('Emergency contacts', `<div class="list">${[['Reception, 24 hours', B.phone + ' (sample)'], ['Police (SAPS)', '10111'], ['Ambulance', '10177'], ['From any mobile', '112']].map(([n, p]) => `<div class="li"><div class="t"><b>${esc(n)}</b><small>${esc(p)}</small></div><a class="btn" href="tel:${esc(p.split(' (')[0].replace(/\s/g, ''))}">Call</a></div>`).join('')}</div>`);
+  else if (a === 'menu') { const v = B.venues.find(x => x.id === d.v) || (B.newPlaces || []).find(x => x.id === d.v); sheet(v.name, `<p style="margin-top:0">${esc(v.menu || v.blurb)}</p><p class="note">Owners upload the full menu in the dashboard. Sample text.</p>`); }
+  else if (a === 'promo') { S.promo = d.v; const p = B.promos.find(x => x.title === d.v); S.pDate = ymd(new Date()); if (p && p.slots) for (let i = 0; i < 7; i++) { const dd = new Date(); dd.setDate(dd.getDate() + i); if (p.slots.some(t => !slotState(p, ymd(dd), t).off)) { S.pDate = ymd(dd); break; } } S.slot = null; promoSheet(); }
+  else if (a === 'slot') { S.slot = d.v; promoSheet(); }
+  else if (a === 'bookSlot') { const p = B.promos.find(x => x.title === S.promo); paySheet({ title: p.title, detail: `${fmtD(new Date(S.pDate + 'T12:00'))} at ${S.slot} · ${S.ppl} ${S.ppl > 1 ? 'people' : 'person'}`, amount: p.per === 'person' ? p.price * S.ppl : p.price, date: S.pDate, time: S.slot, ppl: S.ppl, meet: p.meet, bring: p.bring, dur: p.dur }); }
+  else if (a === 'room') { S.room = d.v; if (!S.arrive) S.arrive = ymd(new Date()); sheet(d.v, `<label class="fld"><span>Arrive</span><input type="date" id="qArr" value="${S.arrive}"></label><label class="fld"><span>Nights</span><select id="qN">${[1,2,3,4,5,6,7].map(n => `<option${n === S.nights ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div id="quote"></div><button class="btn pri w" data-act="payRoom">Continue to payment</button><p class="note">Payment is simulated in this prototype.</p>`); quote(); }
+  else if (a === 'confirm') { const ref = (B.short || 'RES').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() + '-' + rand(6); addBooking({ ref, title: S.promo || 'Stay', kind: 'stay', date: ($('#pDate') || {}).value || ymd(new Date()), nights: +(($('#pNights') || {}).value || 3), total: 0, paid: 0, via: '', status: 'Requested' }); closeSheet(); render(); notify('requests', 'Booking request received', `${S.promo || 'Your stay'} · ref ${ref}. Reception will confirm shortly. (Demo)`); setTimeout(() => { const b = bookings.find(x => x.ref === ref); if (b) { b.status = 'Confirmed'; saveBookings(); } notify('requests', 'Booking confirmed', `${S.promo || 'Your stay'} · ref ${ref}. See you then! (Demo)`); if (S.tab === 'offers') render(); }, 5000); }
+  else if (a === 'bkCancel') { const b = bookings.find(x => x.ref === d.v); b.status = 'Cancelled'; saveBookings(); closeSheet(); render(); notify('requests', `Booking cancelled: ${b.title}`, b.paid ? `Your refund of ${rands(b.paid)} goes back to your card in 3–5 working days. (Demo)` : 'Nothing was charged. (Demo)'); }
+  else if (a === 'brand') brandSheet();
+  else if (a === 'unlinkStay') { linkStay(''); render(); }
+  else if (a === 'payRoom') paySheet({ title: S.room, detail: `${S.nights} night${S.nights > 1 ? 's' : ''} from ${fmtD(new Date(S.arrive + 'T12:00'))}`, amount: S.quoteTotal, deposit: true, kind: 'room', date: S.arrive, nights: S.nights });
+  else if (a === 'dep') { S.payDep = d.v === '1'; drawPay(); }
+  else if (a === 'payM') { S.payM = d.v; drawPay(); }
+  else if (a === 'payNow') payNow();
+  else if (a === 'checkin') checkinSheet();
+  else if (a === 'privacy') privacySheet(false);
+  else if (a === 'hideNotice') { S.noticeHidden = true; render(); }
+  else if (a === 'fbSend') { const v = ($('#fbT') || {}).value || ''; if (!v.trim()) return toast('Please write a few words first'); S.stars = 0; render(); notify('requests', 'Feedback sent to the manager', 'Thank you. The manager will reply here. (Demo)'); }
+  else if (a === 'saveConsent') {
+    if (S.privFirst && !$('#agree').checked) return toast('Please tick the box to agree to the privacy notice');
+    const cats = {}; document.querySelectorAll('[data-cat]').forEach(x => cats[x.dataset.cat] = x.checked);
+    consent = { at: Date.now(), cats, marketing: $('#mkt').checked }; store.set('rgapp-consent', consent); closeSheet(); render(); toast('Privacy choices saved');
+  }
+  else if (a === 'delData') { try { Object.keys(localStorage).filter(k => k.startsWith('rgapp-')).forEach(k => localStorage.removeItem(k)); } catch (err) {} consent = null; ci = {}; S.stars = 0; closeSheet(); render(); toast('Your details were deleted from this phone'); setTimeout(() => privacySheet(true), 600); }
+  else if (a === 'pClear') { photos = {}; try { localStorage.removeItem('rgapp-photos'); } catch (err) {} render(); brandSheet(); }
+  else if (a === 'bReset') { saved.over = {}; store.set('rgapp-brand', saved); applyBrand(); render(); brandSheet(); }
+  else if (a === 'bCopy') { const cfg = JSON.stringify({ preset: saved.preset, ...saved.over }, null, 2); try { await navigator.clipboard.writeText(cfg); toast('Brand config copied'); } catch (err) { toast('Copy not allowed here'); } }
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.photo && e.target.files[0]) { savePhoto(e.target.dataset.photo, e.target.files[0]); setTimeout(brandSheet, 400); return; }
+  const id = e.target.id;
+  if (id === 'from' || id === 'to') { S[id] = e.target.value; render(); }
+  else if (id === 'pDate' && S.promo && B.promos.some(x => x.title === S.promo && x.slots)) { S.pDate = e.target.value || ymd(new Date()); S.slot = null; promoSheet(); }
+  else if (id === 'pPpl') { S.ppl = +e.target.value; promoSheet(); }
+  else if (id === 'qArr' || id === 'qN') { S.arrive = $('#qArr').value || ymd(new Date()); S.nights = +$('#qN').value; quote(); }
+  else if (id === 'langSel') { lang = e.target.value; store.set('rgapp-lang', lang); render(); privacySheet(S.privFirst); }
+  else if (id === 'bNotice') { noticeKey = e.target.value; store.set('rgapp-notice', noticeKey); S.noticeHidden = false; render(); }
+  else if (id === 'bPreset') { saved = { preset: e.target.value, over: {} }; store.set('rgapp-brand', saved); applyBrand(); render(); brandSheet(); }
+  else if (/^b(Name|Guest|P|A|S|HF|BF)$/.test(id)) readBrandForm();
+});
+document.addEventListener('input', e => { if (/^b(P|A|S)$/.test(e.target.id)) readBrandForm(); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'ciF') {
+    const name = $('#ciName').value.trim(), idn = $('#ciId').value.replace(/\s/g, ''), err = $('#ciErr');
+    const msg = name.length < 3 ? 'Please enter your full name.' : idn.length < 6 ? 'Please enter your ID or passport number.' : !$('#ciOk').checked ? 'Please tick the box to agree.' : '';
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
+    ci = { done: true, arrival: $('#ciArr').value, reg: $('#ciReg').value.trim(), guests: +$('#ciN').value }; store.set('rgapp-checkin', ci);
+    closeSheet(); render(); notify('requests', 'Online check-in complete', `Expected arrival ${ci.arrival}. Thank you!`);
+    setTimeout(() => notify('requests', 'Gate code issued', `Your code ${B.room.gate} is in My Stay. It works from ${B.times.checkIn} on arrival day until check-out.`), 1500); return;
+  }
+  if (e.target.id === 'codeF') { const c = $('#codeI').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 6) return toast('That code looks too short.'); linkStay(c); render(); return; }
+  if (e.target.id === 'chatF') { const m = $('#chatM').value.trim(); if (!m) return; const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'font-size:14px;margin-bottom:12px;margin-left:30px'; c.textContent = m; e.target.before(c);
+    const r = document.createElement('div'); r.className = 'card'; r.style.cssText = 'font-size:14px;margin-bottom:12px'; r.textContent = 'Thanks! Someone from reception will reply shortly. (Demo reply)'; e.target.before(r); $('#chatM').value = ''; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+$('#sideBrand').dataset.act = 'brand';
+
+function linkStay(code) {
+  stayCode = code; STAY = null; stayMissing = false; store.set('rgapp-stay', code);
+  if (linkStay.un) { linkStay.un(); linkStay.un = null; }
+  applyBrand();
+  if (!code || !DBC) return;
+  let first = true;
+  linkStay.un = DBC.doc('stays/' + code + '/s/info').onSnapshot(sn => {
+    if (!sn.exists) { if (!sn.metadata.fromCache) { stayMissing = true; STAY = null; applyBrand(); render(); } return; }
+    const prev = STAY; STAY = sn.data(); stayMissing = false; applyBrand(); render();
+    if (!first && prev && prev.status !== STAY.status) notify('requests', (STAT[STAY.status] || ['', 'Booking updated'])[1], `Booking ${STAY.ref || ''}: ${STAY.unit || ''}`);
+    first = false;
+  }, () => {});
+}
+// Outside the Claude artifact (e.g. GitHub Pages) there is no shared database. Then the app uses its built-in
+// sample content, plus anything the owner dashboard saved in this same browser (owner.html keeps it in localStorage).
+const OWNER_KEY = 'owner-dash-amberwood';
+function applyNotes(list, announce) {
+  list = Array.isArray(list) ? list : [];
+  const fresh = list.filter(n => n && n.title && !NOTES.some(x => x.id === 'o' + n.id));
+  for (const n of fresh) NOTES.push({ id: 'o' + n.id, cat: NICON[n.cat] ? n.cat : 'times', title: String(n.title), body: String(n.body || ''), at: +n.at || Date.now() });
+  NOTES = NOTES.filter(x => !String(x.id).startsWith('o') || list.some(n => 'o' + n.id === x.id));
+  if (announce && fresh.length) { const n = fresh[0]; if (!(consent && consent.cats && consent.cats[n.cat] === false)) toast(n.title); }
+  if (S.tab === 'home' || S.tab === 'alerts') render();
+}
+function connectLocal() {
+  const load = announce => {
+    const c = store.get(OWNER_KEY + '-content');
+    if (c && typeof c === 'object') { LIVE = c; applyBrand(); render(); }
+    applyNotes(store.get(OWNER_KEY + '-sent'), announce);
+  };
+  try { load(false); } catch (e) { LIVE = null; }
+  // Owner dashboard open in another tab: pick up its changes straight away.
+  addEventListener('storage', e => { if (e.key && e.key.startsWith(OWNER_KEY)) { try { load(true); } catch (err) {} } });
+}
+async function connect() {
+  if (typeof claude === 'undefined' || !claude.use) return connectLocal();
+  const db = await claude.use('db').catch(() => null);
+  if (!db) { render(); return; }
+  DBC = db;
+  const timer = setTimeout(() => { if (!LIVE) toast('Live updates from reception are not reachable yet'); }, 10000);
+  db.doc('pub/content').onSnapshot(sn => { clearTimeout(timer); if (!sn.exists) return; LIVE = sn.data(); applyBrand(); render(); }, () => clearTimeout(timer));
+  let seen = null;
+  db.doc('pub/notes').onSnapshot(sn => {
+    applyNotes(sn.exists ? sn.data().list : [], seen);
+    seen = true;
+  }, () => {});
+  if (stayCode) linkStay(stayCode);
+}
+{ const h = location.hash.match(/^#stay-([A-Za-z0-9]{6,20})$/); if (h) { stayCode = h[1].toUpperCase(); store.set('rgapp-stay', stayCode); location.hash = 'home'; } }
+if (location.hash === '#owner') location.replace('owner.html');
+
+applyBrand();
+seedBookings();
+checkReminders(true);
+setInterval(() => checkReminders(false), 30000);
+fromHash();
+if (!consent) setTimeout(() => privacySheet(true), 500);
+connect();
+setInterval(() => { if (S.tab === 'home' && $('#sheet').hidden) render(); }, 60000);
+}
+</script>
+</body>
+</html>

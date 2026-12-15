@@ -4,6 +4,8 @@ A demo of the white-label resort guest app from the business plan. Amberwood Bus
 
 - `index.html` is the guest app (home, navigation and Find my room, game drives, dining, My Stay with gate code and Wi-Fi, offers, notifications).
 - `owner.html` is the owner dashboard (bookings, payments, offers and slots, feedback, notifications, app content).
+- `rooms3d.html` has sample 3D walk-throughs of every room type (bungalows, cottage, guest house, safari tent, campsite) with morning, midday, sunset and night lighting. Open it from "View in 3D" on a room in Offers, or directly, for example `rooms3d.html#tent`. Drag to look, walk with the circle on a phone or W A S D on a computer.
+- `vendor/three/` is three.js r187 (MIT), minified, for the 3D rooms.
 - `vendor/qrcode.js` is qrcode-generator 1.4.4 (MIT) for the Wi-Fi QR code.
 
 ## How data works here

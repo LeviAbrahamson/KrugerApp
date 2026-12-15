@@ -233,7 +233,7 @@ function boxGeo(w, h, d) {
   const g = new THREE.BoxGeometry(w, h, d);
   scaleUV(g, d, h, 0, 8); scaleUV(g, w, d, 8, 8); scaleUV(g, w, h, 16, 8); return g;
 }
-let curY = 0, bounces = [], root, roofs, colliders, segs, floors, lamps, fans, waters;
+let curY = 0, wallGroups = [], bounces = [], root, roofs, colliders, segs, floors, lamps, fans, waters;
 function mk(geo, m, x, y, z, p, shadow = true) {
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; (p || root).add(o); return o;
 }
@@ -249,7 +249,7 @@ function group(x = 0, z = 0, ry = 0, y = 0, p, solid = false) {
 function wall(x1, z1, x2, z2, o = {}) {
   const h = o.h ?? 2.7, t = o.t ?? .2, m = o.m || M.plaster, base = o.y ?? 0, ext = o.ext ?? 0;
   const L = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
-  const g = group(x1, z1, -a, base);
+  const g = group(x1, z1, -a, base); wallGroups.push(g);
   if (o.roof) { g.userData.roof = true; roofs.push(g); }
   const ops = (o.open || []).map(p => ({ ...p, a: p.at - p.w / 2, b: p.at + p.w / 2 })).sort((p, q) => p.a - q.a);
   const piece = (u0, u1, v0, v1, mm = m) => { if (u1 - u0 > .001 && v1 - v0 > .001) box(u1 - u0, v1 - v0, t, mm, (u0 + u1) / 2, v0, 0, g); };
@@ -868,11 +868,11 @@ function disposeTree(o) { o.traverse(n => { if (n.geometry) n.geometry.dispose()
 function build(key) {
   if (root) { scene.remove(root); disposeTree(root); }
   root = new THREE.Group(); scene.add(root);
-  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = [];
+  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = []; wallGroups = [];
   seed = 1234;
   const s = BUILD[key]();
   current = ROOMS.find(r => r.key === key);
-  center = s.center; size = s.size; spots = s.spots; spawn = s.spawn; ov = s.overview;
+  center = s.center; size = s.size; spots = s.spots; spawn = s.spawn; ov = { d: s.overview.d, goalD: s.overview.d, home: s.overview.d, t: [...s.center], goal: [...s.center] };
   // solid furniture boxes for walking collisions
   plantCanopies(); plantGrass();
   root.updateMatrixWorld(true);
@@ -881,7 +881,7 @@ function build(key) {
   $('#ttl').innerHTML = `${current.name}<small>${current.kind} · sleeps ${current.sleeps} · sample 3D model</small>`;
   document.title = current.name + ' in 3D · Amberwood';
   for (const b of document.querySelectorAll('#rooms .chip')) b.setAttribute('aria-pressed', b.dataset.k === key);
-  $('#spots').innerHTML = '<span class="lbl">Go to</span>' + spots.map((p, i) => `<button class="chip sm" data-spot="${i}">${p[0]}</button>`).join('');
+  $('#spots').innerHTML = '<span class="lbl">Go to</span><button class="chip sm" id="allBtn">⤢ Whole place</button>' + spots.map((p, i) => `<button class="chip sm" data-spot="${i}">${p[0]}</button>`).join('');
   lampsOn = MOODS[mood].lamps > 0;
   goSpawn(); applyMood(); fillInfo();
   roofsVisible();
@@ -922,30 +922,58 @@ function collide() {
   }
   const r = Math.hypot(st.x, st.z); if (r > 45) { st.x *= 45 / r; st.z *= 45 / r; }
 }
-function roofsVisible() { for (const r of roofs) r.visible = st.mode === 'walk'; }
+function roofsVisible() { const w = st.mode === 'walk'; for (const r of roofs) r.visible = w; for (const g of wallGroups) g.scale.y = w ? 1 : .5; }
+const ZMIN = 2.2, ZMAX = 40;
+function zoomTo(x, z, d) { ov.goal = [Math.max(-30, Math.min(30, x)), 1, Math.max(-30, Math.min(30, z))]; ov.goalD = Math.max(ZMIN, Math.min(ZMAX, d)); }
+function zoomHome() { ov.goal = [...center]; ov.goalD = ov.home; }
 function setMode(m) {
   st.mode = m; roofsVisible();
   $('#viewBtn').textContent = m === 'walk' ? '⬚ Overview' : '🚶 Walk';
   $('#viewBtn').setAttribute('aria-pressed', m !== 'walk');
   $('#joy').style.visibility = m === 'walk' ? '' : 'hidden';
-  hint(m === 'walk' ? (coarse ? 'Drag to look around.<br>Use the circle to walk.' : 'Drag to look around.<br>Walk with W A S D or the arrow keys.') : (coarse ? 'Drag to turn the model.<br>Pinch to zoom.' : 'Drag to turn the model.<br>Scroll to zoom.'));
+  if (m !== 'walk') { ov.t = [...center]; ov.d = ov.home * 1.25; zoomHome(); }
+  hint(m === 'walk' ? (coarse ? 'Drag to look around.<br>Use the circle to walk.' : 'Drag to look around.<br>Walk with W A S D or the arrow keys.') : (coarse ? 'Tap a room to zoom in.<br>Pinch to zoom, drag with two fingers to move.' : 'Click a room to zoom in.<br>Scroll to zoom, right-drag or Shift-drag to move.'));
 }
 let hintT; function hint(html) { const h = $('#hint'); h.innerHTML = html; h.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('off'), 2600); }
 
-// pointers: look / orbit / pinch
-const ptrs = new Map(); let pinch0 = 0, d0 = 0;
-canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); d0 = ov.d; } $('#info').hidden = true; });
+// pointers: look / orbit / pinch / pan / tap to zoom
+const ptrs = new Map(); let pinch0 = 0, d0 = 0, mid0 = null, tap = null;
+const midOf = () => { const [a, b] = [...ptrs.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+function pan(dx, dy) {
+  const k = ov.d * .0016, fx = -Math.sin(st.th), fz = -Math.cos(st.th), rx = Math.cos(st.th), rz = -Math.sin(st.th);
+  zoomTo(ov.goal[0] - (rx * dx - fx * dy) * k, ov.goal[2] - (rz * dx - fz * dy) * k, ov.goalD);
+}
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: e.button, shift: e.shiftKey });
+  tap = ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  if (ptrs.size === 2) { const m = midOf(); pinch0 = m.d; d0 = ov.goalD; mid0 = m; }
+  $('#info').hidden = true;
+});
 canvas.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-  if (ptrs.size === 2 && st.mode !== 'walk') { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) ov.d = Math.max(5, Math.min(40, d0 * pinch0 / d)); return; }
+  if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap = null;
+  if (ptrs.size === 2 && st.mode !== 'walk') {
+    const m = midOf(); if (pinch0) ov.goalD = Math.max(ZMIN, Math.min(ZMAX, d0 * pinch0 / m.d));
+    if (mid0) pan(m.x - mid0.x, m.y - mid0.y); mid0 = m; return;
+  }
+  if (ptrs.size > 1) return;
   const k = e.pointerType === 'touch' ? .0058 : .0045;
   if (st.mode === 'walk') { st.yaw += dx * k; st.pitch = Math.max(-1.25, Math.min(1.25, st.pitch + dy * k)); }
-  else { st.th -= dx * .008; st.ph = Math.max(.15, Math.min(1.45, st.ph - dy * .006)); }
+  else if (p.btn === 2 || p.shift) pan(dx, dy);
+  else { st.th -= dx * .008; st.ph = Math.max(.12, Math.min(1.4, st.ph - dy * .006)); }
 });
-const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; };
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.3), hitP = new THREE.Vector3();
+const up = e => {
+  if (tap && st.mode !== 'walk' && ptrs.size === 1 && performance.now() - tap.t < 400) {
+    const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); if (ray.ray.intersectPlane(floorPlane, hitP)) zoomTo(hitP.x, hitP.z, Math.min(ov.goalD, 5));
+  }
+  tap = null; ptrs.delete(e.pointerId); if (ptrs.size < 2) { pinch0 = 0; mid0 = null; }
+};
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (st.mode !== 'walk') ov.d = Math.max(5, Math.min(40, ov.d * (1 + e.deltaY * .001))); else camera.fov = Math.max(40, Math.min(85, camera.fov + e.deltaY * .02)), camera.updateProjectionMatrix(); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (st.mode !== 'walk') ov.goalD = Math.max(ZMIN, Math.min(ZMAX, ov.goalD * (1 + e.deltaY * .0012))); else camera.fov = Math.max(40, Math.min(85, camera.fov + e.deltaY * .02)), camera.updateProjectionMatrix(); }, { passive: false });
 addEventListener('keydown', e => { st.keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { st.keys[e.code] = false; });
 addEventListener('blur', () => { st.keys = {}; });
@@ -965,7 +993,8 @@ document.addEventListener('click', e => {
   if (b.dataset.k) { if (location.hash.slice(1) !== b.dataset.k) history.replaceState(null, '', '#' + b.dataset.k); build(b.dataset.k); setMode('walk'); }
   else if (b.dataset.mood) { mood = b.dataset.mood; lampsOn = MOODS[mood].lamps > 0; applyMood(); }
   else if (b.id === 'lampBtn') { lampsOn = !lampsOn; applyLamps(); }
-  else if (b.dataset.spot) { const p = spots[+b.dataset.spot]; st.x = p[1]; st.z = p[2]; st.yaw = p[3]; st.pitch = -.08; collide(); if (st.mode !== 'walk') setMode('walk'); }
+  else if (b.dataset.spot) { const p = spots[+b.dataset.spot]; if (st.mode !== 'walk') { zoomTo(p[1], p[2], 4.5); return; } st.x = p[1]; st.z = p[2]; st.yaw = p[3]; st.pitch = -.08; collide(); }
+  else if (b.id === 'allBtn') { if (st.mode === 'walk') setMode('overview'); zoomHome(); }
   else if (b.id === 'viewBtn') setMode(st.mode === 'walk' ? 'overview' : 'walk');
   else if (b.id === 'infoBtn') { const i = $('#info'); i.hidden = !i.hidden; }
   else if (b.id === 'closeInfo') $('#info').hidden = true;
@@ -993,7 +1022,9 @@ function frame() {
     const gy = groundAt(st.x, st.z); st.y += (gy - st.y) * Math.min(1, dt * 10);
     camera.position.set(st.x, st.y + EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0);
   } else {
-    const c = center, d = ov.d;
+    const f = Math.min(1, dt * 6), c = ov.t;
+    for (let i = 0; i < 3; i++) c[i] += (ov.goal[i] - c[i]) * f; ov.d += (ov.goalD - ov.d) * f;
+    const d = ov.d;
     camera.position.set(c[0] + d * Math.sin(st.th) * Math.sin(st.ph), c[1] + d * Math.cos(st.ph), c[2] + d * Math.cos(st.th) * Math.sin(st.ph));
     camera.lookAt(c[0], c[1] - .4, c[2]);
   }
@@ -1005,7 +1036,7 @@ function frame() {
 }
 renderer.setAnimationLoop(() => { if (!paused) frame(); });
 document.addEventListener('visibilitychange', () => { paused = document.hidden; });
-window.__rooms3d = { get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
+window.__rooms3d = { get ov() { return ov; }, zoomTo, get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
 
 build(keyFromHash()); setMode('walk');
 $('#load').hidden = true;

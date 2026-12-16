@@ -125,6 +125,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from './vendor/three/BufferGeometryUtils.js';
+import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 
 /* ---------- rooms (same names and rates as the guest app) ---------- */
 const ROOMS = [
@@ -522,7 +523,14 @@ let canopy = [];
 function blob(x, y, z, sx, sy, sz, col) { canopy.push({ x, y, z, sx, sy, sz, ry: rr(0, 6), col }); }
 let trunks = [];
 function tree(x, z, s = 1, kind = 0, y = 0, far = false, noCollide = false) {
+  const c0 = canopy.length, t0 = trunks.length;
+  tree2(x, z, s, kind, y, far);
+  if (TREES) { canopy.length = c0; trunks.length = t0; }
+  if (!noCollide) segs.push([x - .2 * s, z, x + .2 * s, z]);
+}
+function tree2(x, z, s, kind, y, far) {
   const h = (kind ? 2.4 : 3.0) * s, lean = rr(-.12, .12), ry = rr(0, 6);
+  treeList.push([x, y, z, s, kind, ry]);
   trunks.push({ x, y, z, r: .2 * s, h, lean, ry });
   const tx = x - Math.sin(lean) * h * .5, cols = LEAF;
   if (kind === 0) { // umbrella acacia: forked branches and a wide flat crown
@@ -533,9 +541,9 @@ function tree(x, z, s = 1, kind = 0, y = 0, far = false, noCollide = false) {
     const n = far ? 2 : 7 + Math.floor(rnd() * 4), R = 1.2 * s;
     for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * R * (far ? .4 : 1); blob(tx + Math.cos(a) * d, y + h + .5 * s + rr(-.3, .9) * s, z + Math.sin(a) * d, rr(.8, 1.15) * s * (far ? 1.5 : 1), rr(.65, .9) * s * (far ? 1.3 : 1), rr(.8, 1.15) * s * (far ? 1.5 : 1), cols[Math.floor(rnd() * 5)]); }
   }
-  if (!noCollide) segs.push([x - .2 * s, z, x + .2 * s, z]);
 }
-function bush(x, z, s = 1) { for (let i = 0; i < 3; i++) blob(x + rr(-.5, .5) * s, (.3 + rr(0, .2)) * s, z + rr(-.5, .5) * s, rr(.6, .9) * s, rr(.45, .6) * s, rr(.6, .9) * s, LEAF[Math.floor(rnd() * 5)]); }
+function bush(x, z, s = 1) { const c0 = canopy.length; bush2(x, z, s); if (TREES) { canopy.length = c0; treeList.push([x, curY, z, s, 2, rnd() * 6.28]); } }
+function bush2(x, z, s) { for (let i = 0; i < 3; i++) blob(x + rr(-.5, .5) * s, (.3 + rr(0, .2)) * s, z + rr(-.5, .5) * s, rr(.6, .9) * s, rr(.45, .6) * s, rr(.6, .9) * s, LEAF[Math.floor(rnd() * 5)]); }
 // leafy clusters: a leaf texture with holes on each canopy blob
 const T_leaf = ctex(256, 1, (g, w, h) => {
   g.clearRect(0, 0, w, h);
@@ -547,6 +555,7 @@ const leafMat = mat({ color: '#ffffff', map: T_leaf, alphaTest: .45, side: THREE
 const blobGeo = new THREE.IcosahedronGeometry(1, 1);
 const trunkGeo = new THREE.CylinderGeometry(.45, 1, 1, 7, 1); trunkGeo.translate(0, .5, 0);
 function plantCanopies() {
+  plantTrees();
   if (!canopy.length) return;
   const im = new THREE.InstancedMesh(blobGeo, leafMat, canopy.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   canopy.forEach((b, i) => { q.setFromEuler(e.set(0, b.ry, 0)); m4.compose(new THREE.Vector3(b.x, b.y, b.z), q, new THREE.Vector3(b.sx, b.sy, b.sz)); im.setMatrixAt(i, m4); im.setColorAt(i, c.set(b.col).offsetHSL(0, 0, rr(-.04, .04))); });
@@ -557,9 +566,110 @@ function plantCanopies() {
     tm.castShadow = true; tm.receiveShadow = true; root.add(tm); trunks = [];
   }
 }
+/* ---------- realistic assets made in Blender (scripts in blender/): textures, skies, trees, car ---------- */
+// ?lite skips them (old drawn-in-code look); phones get the 512 px textures
+const HQ = !/[?&]lite\b/.test(location.search), TS = coarse ? 512 : 1024, SRGB = THREE.SRGBColorSpace;
+const texL = new THREE.TextureLoader(), gltfL = new GLTFLoader();
+const loadT = (url, srgb = true) => new Promise((ok, no) => texL.load(url, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, no));
+// texture, metres per repeat, normal-map strength, materials (with the colour each should now have; null keeps it)
+const PBR = () => [
+  ['plaster', 2, .7, [[M.plaster, '#ffffff'], [M.plasterOut, '#fbf2e2']]],
+  ['thatch', .9, 1.2, [[M.thatch, '#ffffff'], [M.thatchIn, '#d8c4a4'], [M.reed, '#f3e2c0']]],
+  ['ground', 7, 1.2, [[M.grass, '#d6cbb8'], [M.ground, '#c4b8a2']]],
+  ['lawn', 3, 1, [[M.lawn, '#ffffff']]],
+  ['gravel', 2, 1, [[M.gravel, '#ffffff'], [M.trackM, '#f2e8d8']]],
+  ['tar', 3, .8, [[M.tar, '#ffffff']]],
+  ['deck', 1.2, 1, [[M.deck, '#ffffff']]],
+  ['wood', 1, .6, [[M.wood, '#ffffff'], [M.woodLight, null]]],
+  ['stone', 1.5, 1.2, [[M.stone, '#ffffff']]],
+  ['tile', 1.6, .8, [[M.tile, '#ffffff']]],
+  ['canvas', 1, .8, [[M.canvas, '#ffffff'], [M.canvasDark, null]]],
+  ['bark', 1, 1.3, []]
+];
+const TEX = {};
+let TREES = null, CARM = null, treeList = [], treeLOD = null;
+const SKYP = {}, skyLoads = {};
+let skyMeta = null;
+function loadSky(m) {
+  if (!skyLoads[m]) skyLoads[m] = (async () => {
+    skyMeta = skyMeta || await (await fetch('assets/sky/sky.json')).json();
+    const t = await loadT(`assets/sky/${m}.jpg`);
+    t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = 1;
+    SKYP[m] = { t, fog: skyMeta[m].fog };
+  })().catch(e => console.warn('sky', m, e));
+  return skyLoads[m];
+}
+async function loadTextures() {
+  await Promise.all(PBR().map(async ([name, meters, ns, list]) => {
+    try {
+      const [c, n] = await Promise.all([loadT(`assets/tex/${TS}/${name}_c.webp`), loadT(`assets/tex/${TS}/${name}_n.webp`, false)]);
+      c.repeat.set(1 / meters, 1 / meters); n.repeat.copy(c.repeat); TEX[name] = { c, n };
+      for (const [m, col] of list) { m.map = c; m.bumpMap = null; m.normalMap = n; m.normalScale.set(ns, ns); if (col) m.color.set(col); m.needsUpdate = true; }
+    } catch (e) { console.warn('texture', name, e); }
+  }));
+}
+// leaf cards: point their normals out from the middle of the crown so the crown shades like a solid
+function crownNormals(g) {
+  g.computeBoundingBox(); const b = g.boundingBox, c = new THREE.Vector3(); b.getCenter(c); c.y -= (b.max.y - b.min.y) * .35;
+  const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(c).normalize(); v.y += .35; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+  n.needsUpdate = true;
+}
+async function loadModels() {
+  const [tg, cg] = await Promise.all([gltfL.loadAsync('assets/models/trees.glb'), gltfL.loadAsync('assets/models/car.glb').catch(e => (console.warn('car', e), null))]);
+  const leafT = await loadT(`assets/tex/${coarse ? 'leaves_512' : 'leaves'}.webp`); leafT.wrapS = leafT.wrapT = THREE.ClampToEdgeWrapping;
+  const geo = {}; tg.scene.updateMatrixWorld(true);
+  tg.scene.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (/leaves|bush/.test(o.name)) crownNormals(g); geo[o.name] = g; } });
+  const barkM = mat({ map: TEX.bark?.c || null, normalMap: TEX.bark?.n || null, color: '#ffffff', roughness: 1 });
+  const leafM = new THREE.MeshStandardMaterial({ map: leafT, alphaTest: .45, side: THREE.DoubleSide, roughness: .85, color: '#ffffff' });
+  TREES = { barkM, leafM, geo };
+  if (cg) CARM = cg.scene;
+}
+
+// place the Blender trees. Big scenes (the whole camp) show full trees near you and simple ones further away.
+const NEAR_CAP = coarse ? 160 : 320, NEAR_R = 170;
+function plantTrees() {
+  if (!TREES || !treeList.length) { treeList = []; return; }
+  const G = TREES.geo, list = treeList; treeList = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+  const big = list.length > 600, kinds = [['thorn'], ['marula'], ['bush']], groups = [];
+  kinds.forEach(([key], k) => {
+    const ids = list.filter(t => t[4] === k); if (!ids.length) return;
+    const M16 = new Float32Array(ids.length * 16), C3 = new Float32Array(ids.length * 3);
+    ids.forEach(([x, y, z, s, , ry], i) => { q.setFromEuler(e.set(0, ry, 0)); m4.compose(v.set(x, y, z), q, sc.set(s, s * rr(.9, 1.1), s)); m4.toArray(M16, i * 16); c.setHSL(rr(.14, .28), rr(.15, .35), rr(.78, .95), SRGB).toArray(C3, i * 3); });
+    const mkI = (name, mat, n) => { const g = G[name]; if (!g) return null; const im = new THREE.InstancedMesh(g, mat, n); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; if (mat === TREES.leafM) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); root.add(im); return im; };
+    const lod0 = k === 2 ? [mkI('bush', TREES.leafM, ids.length)] : [mkI(key + '0_bark', TREES.barkM, big ? Math.min(NEAR_CAP, ids.length) : ids.length), mkI(key + '0_leaves', TREES.leafM, big ? Math.min(NEAR_CAP, ids.length) : ids.length)];
+    const lod1 = big && k < 2 ? [mkI(key + '1_bark', TREES.barkM, ids.length), mkI(key + '1_leaves', TREES.leafM, ids.length)] : [];
+    groups.push({ pos: ids.map(t => [t[0], t[2]]), M16, C3, lod0: lod0.filter(Boolean), lod1: lod1.filter(Boolean), cap: big && k < 2 ? Math.min(NEAR_CAP, ids.length) : ids.length, all: !big || k === 2 });
+  });
+  treeLOD = { groups, big, x: 1e9, z: 1e9 };
+  updateTreeLOD(true);
+}
+function fillInst(ims, M16, C3, order, from, to) {
+  for (const im of ims) {
+    const A = im.instanceMatrix.array, CA = im.instanceColor && im.instanceColor.array;
+    for (let i = from; i < to; i++) { const t = order[i], j = i - from; A.set(M16.subarray(t * 16, t * 16 + 16), j * 16); if (CA) CA.set(C3.subarray(t * 3, t * 3 + 3), j * 3); }
+    im.count = to - from; im.instanceMatrix.needsUpdate = true; if (CA) im.instanceColor.needsUpdate = true;
+  }
+}
+function updateTreeLOD(force) {
+  const L = treeLOD; if (!L) return;
+  const x = camera.position.x, z = camera.position.z;
+  if (!force && (x - L.x) ** 2 + (z - L.z) ** 2 < 100) return;
+  L.x = x; L.z = z;
+  for (const g of L.groups) {
+    const n = g.pos.length, order = [...Array(n).keys()];
+    if (g.all) { if (force) fillInst(g.lod0, g.M16, g.C3, order, 0, n); continue; }
+    const d = g.pos.map(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2); order.sort((a, b) => d[a] - d[b]);
+    let k = 0; const R2 = NEAR_R * NEAR_R, y = camera.position.y - (baseGround ? baseGround(x, z) : 0);
+    if (y < 120) while (k < g.cap && d[order[k]] < R2) k++;
+    fillInst(g.lod0, g.M16, g.C3, order, 0, k); fillInst(g.lod1, g.M16, g.C3, order, k, n);
+  }
+}
+
 // swaying dry grass
 const grassT = { value: 0 };
-const grassMat = mat({ color: '#ffffff', roughness: 1, side: THREE.DoubleSide });
+const grassMat = mat({ color: '#ffffff', roughness: 1, side: THREE.DoubleSide }); grassMat.envMapIntensity = .15; // blades face up: stop the sky glinting off them sideways
 grassMat.onBeforeCompile = sh => {
   sh.uniforms.uTime = grassT;
   sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -575,6 +685,35 @@ const bladeGeo = (() => {
   return g;
 })();
 let noGrass = () => false;
+// whole camp: a patch of grass blades that follows you around (planted on a fixed world grid, so it doesn't swim)
+let campGrass = null, tuftGeo = null;
+function setupCampGrass(rivers) {
+  const N = coarse ? 6000 : 13000, R = coarse ? 24 : 34, cell = Math.sqrt(Math.PI * R * R / N) * .85;
+  if (!tuftGeo) { seed = 555; tuftGeo = mergeGeometries([...Array(7)].map((_, i) => { const g = bladeGeo.clone(), a = i / 7 * 6.28 + rr(0, .6), h = rr(.6, 1.2); g.scale(rr(.32, .5), h, 1); g.rotateZ(rr(-.35, .35)); g.rotateY(a); g.translate(Math.cos(a) * .06, 0, Math.sin(a) * .06); return g; })); }
+  const im = new THREE.InstancedMesh(tuftGeo, grassMat, N); im.frustumCulled = false; im.receiveShadow = true; im.count = 0; root.add(im);
+  im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+  const riv = rivers.map(w => { const xs = w.p.map(q => q[0]), zs = w.p.map(q => q[1]); return { p: w.p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
+  campGrass = { im, N, R, cell, riv, x: 1e9, z: 1e9 };
+}
+function updateCampGrass() {
+  const G = campGrass, show = st.mode !== 'overview'; G.im.visible = show; if (!show) return;
+  const x = camera.position.x, z = camera.position.z; if ((x - G.x) ** 2 + (z - G.z) ** 2 < 25) return; G.x = x; G.z = z;
+  const c = G.cell, R2 = G.R * G.R, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const hh = (i, j, k) => { const t = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return t - Math.floor(t); };
+  let k = 0;
+  for (let i = Math.floor((x - G.R) / c); i <= Math.ceil((x + G.R) / c) && k < G.N; i++) for (let j = Math.floor((z - G.R) / c); j <= Math.ceil((z + G.R) / c) && k < G.N; j++) {
+    const px = (i + hh(i, j, 1)) * c, pz = (j + hh(i, j, 2)) * c;
+    if ((px - x) ** 2 + (pz - z) ** 2 > R2) continue;
+    if (vnoise2(px / 7, pz / 7) * 1.2 < hh(i, j, 3) * .9) continue; // patchy, like the real veld
+    if (roadAt(px, pz)) continue;
+    if (G.riv.some(r => px > r.x0 && px < r.x1 && pz > r.z0 && pz < r.z1 && inPoly(px, pz, r.p))) continue;
+    q.setFromEuler(e.set((hh(i, j, 4) - .5) * .5, hh(i, j, 5) * 6.28, (hh(i, j, 6) - .5) * .5));
+    m4.compose(v.set(px, baseGround(px, pz) - .02, pz), q, sc.set(.8 + hh(i, j, 7) * .5, .3 + hh(i, j, 8) * .7, .8 + hh(i, j, 7) * .5)); G.im.setMatrixAt(k, m4);
+    G.im.setColorAt(k, hh(i, j, 9) < .15 ? col.setHSL(.17 + hh(i, j, 10) * .07, .3, .32, SRGB) : col.setHSL(.1 + hh(i, j, 10) * .04, .35 + hh(i, j, 11) * .15, .42 + hh(i, j, 12) * .16, SRGB));
+    k++;
+  }
+  G.im.count = k; G.im.instanceMatrix.needsUpdate = true; G.im.instanceColor.needsUpdate = true;
+}
 function plantGrass() {
   if (noGrass(1e9, 1e9)) return;
   const N = coarse ? 11000 : 22000, im = new THREE.InstancedMesh(bladeGeo, grassMat, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), v = new THREE.Vector3(), sc = new THREE.Vector3();
@@ -584,8 +723,8 @@ function plantGrass() {
     const a = rnd() * 6.28, d = 1.5 + Math.pow(rnd(), .75) * 30, x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (noGrass(x, z) || groundAt(x, z) > .001 || groundAt(x + .5, z) > .001 || groundAt(x - .5, z) > .001 || groundAt(x, z + .5) > .001 || groundAt(x, z - .5) > .001) continue;
     q.setFromEuler(e.set(rr(-.25, .25), rr(0, 6.28), rr(-.25, .25))); const h = d < 9 ? rr(.25, .55) : rr(.55, 1.25);
-    m4.compose(v.set(x, 0, z), q, sc.set(rr(.6, 1), h, 1)); im.setMatrixAt(k, m4);
-    im.setColorAt(k, rnd() < .2 ? c.setHSL(rr(.17, .24), rr(.25, .35), rr(.22, .32)) : c.setHSL(rr(.1, .14), rr(.3, .45), rr(.35, .52))); k++;
+    m4.compose(v.set(x, 0, z), q, sc.set(HQ ? rr(.35, .6) : rr(.6, 1), h, 1)); im.setMatrixAt(k, m4);
+    const cs = HQ ? SRGB : undefined; im.setColorAt(k, rnd() < .2 ? c.setHSL(rr(.17, .24), rr(.25, .35), rr(.22, .32), cs) : c.setHSL(rr(.1, .14), rr(.3, .45), rr(.35, .52), cs)); k++;
   }
   im.count = k; im.receiveShadow = true; root.add(im);
 }
@@ -831,9 +970,12 @@ BUILD.campsite = () => {
   for (const s of [-1, 1]) cyl(.015, .015, 1.2, M.rope, -2 + s * 1.6, 0, -2.2 + s * 1.6, null, 4, false).rotation.z = s * .7;
   // 4x4 with roof rack
   const car = group(3.3, -1.6, .35, 0, null, true);
+  if (CARM) { const m = CARM.clone(true); m.rotation.y = Math.PI; m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); car.add(m); }
+  else {
   box(1.85, .7, 4.6, M.car, 0, .45, 0, car); box(1.75, .7, 2.6, M.car, 0, 1.15, -.5, car); box(1.6, .5, .02, M.glass, 0, 1.25, .81, car, false);
   box(1.6, .12, 2.2, M.black, 0, 1.87, -.5, car);
   for (const sx of [-1, 1]) for (const sz of [-1.4, 1.4]) { const w = cyl(.38, .38, .3, M.tyre, sx * .9, 0, sz, car, 16); w.rotation.z = Math.PI / 2; w.position.y = .38; }
+  }
   // table, chairs, braai, power and tap
   const tb = group(.6, 2.0, .2, 0, null, true); box(1.2, .03, .7, M.woodLight, 0, .7, 0, tb); for (const s of [-1, 1]) box(.03, .7, .6, M.iron, s * .55, 0, 0, tb);
   lamp(.4, .73, 2.0, null, 'lantern', .9);
@@ -1003,6 +1145,7 @@ BUILD.camp = () => {
   for (let i = 0; i < 400; i++) { const x = rr(-800, 800), z = rr(-800, 800); if (C.water.some(w => inPoly(x, z, w.p)) || C.b.some(b => Math.hypot(b.p[0][0] - x, b.p[0][1] - z) < 12)) continue; const y = hAt(x, z), s = rr(.6, 1.3); for (let k = 0; k < 2; k++) blob(x + rr(-.5, .5) * s, y + (.3 + rr(0, .2)) * s, z + rr(-.5, .5) * s, rr(.6, .9) * s, rr(.45, .6) * s, rr(.6, .9) * s, LEAF[Math.floor(rnd() * 5)]); }
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + rr(0, .4), d = rr(1100, 1300); const hl = mk(new THREE.IcosahedronGeometry(rr(150, 260), 1), M.hill, Math.cos(a) * d, -40, Math.sin(a) * d, null, false); hl.scale.y = rr(.2, .35); }
   noGrass = () => true;
+  if (TREES) setupCampGrass(rivers);
   const roadPts = []; for (const r of C.roads) if (r.w >= 3) for (let i = 0; i < r.p.length - 1; i++) { const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t < L; t += 2) roadPts.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L, Math.atan2(-(bx - ax), -(bz - az))]); }
   const snap = (x, z) => { let best = roadPts[0], bd = 1e9; for (const p of roadPts) { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; best = p; } } return best; };
   const sp = C.spots.map(([name, x, z]) => { const p = snap(x, z); return [name, p[0], p[1], p[2]]; });
@@ -1088,6 +1231,18 @@ const carS = { x: 0, z: 0, yaw: 0, v: 0, steer: 0, cy: 0, pitch: 0, camYaw: 0, c
 function roadAt(x, z) { const i0 = Math.floor(x / 10), j0 = Math.floor(z / 10); let best = null; for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const p of roadGrid.get(i * 4096 + j) || []) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < p[2] && (!best || d < best.d)) best = { d, lim: p[3] }; } return best; }
 function buildCar() {
   const g = new THREE.Group(); root.add(g); car = g; g.visible = false;
+  if (CARM) { // open game-drive 4x4 modelled in Blender
+    const m = CARM.clone(true); g.add(m); m.updateMatrixWorld(true);
+    let lightM = null; const by = {}, cabin = [];
+    m.traverse(o => { by[o.name] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material.name === 'headlight') lightM = o.material; if (o.material.name === 'taillight') { o.material.emissive.set('#ff2020'); o.material.emissiveIntensity = .3; } } if (/^cabin_/.test(o.name)) cabin.push(o); });
+    if (lightM) lightM.emissive.set('#fff1c0'); else lightM = mat({ color: '#fff' });
+    g.userData.lightM = lightM; lightM.emissiveIntensity = 0;
+    g.userData.cabin = cabin;
+    g.userData.wheels = ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'].map(n => by[n]).filter(Boolean);
+    const head = new THREE.SpotLight('#fff2d0', 0, 60, .5, .5, 1.2); head.position.set(0, 1, -2.3); head.target.position.set(0, 0, -20); g.add(head, head.target); g.userData.head = head;
+    if (g.userData.wheels.length === 4) return;
+    g.clear();
+  }
   const paint = mat({ color: '#d9d3c4', roughness: .35, metalness: .4 }), dark = mat({ color: '#1e1e1e', roughness: .5 }), glass = mat({ color: '#223038', roughness: .05, metalness: .6 });
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   add(new THREE.BoxGeometry(1.85, .55, 4.6), paint, 0, .75, 0);
@@ -1230,15 +1385,18 @@ function autoPilot(road) {
 /* ---------- sky, sun and lighting moods ---------- */
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, disc: { value: 1 }, cloudCol: { value: new THREE.Color() }, clouds: { value: .6 } },
+  uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, disc: { value: 1 }, cloudCol: { value: new THREE.Color() }, clouds: { value: .6 }, pano: { value: null }, usePano: { value: 0 }, panoGain: { value: 1 }, sunAz: { value: 0 } },
   vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 sunCol; uniform float disc; uniform vec3 cloudCol; uniform float clouds; varying vec3 vD;
+  fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 sunCol; uniform float disc; uniform vec3 cloudCol; uniform float clouds; uniform sampler2D pano; uniform float usePano; uniform float panoGain; uniform float sunAz; varying vec3 vD;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * vnoise(p); p *= 2.03; a *= 0.5; } return v; }
     void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h > 0.0 ? mix(hor, top, pow(min(h * 1.6, 1.0), 0.7)) : mix(hor, bot, min(1.0, -h * 6.0));
-      float s = max(dot(d, normalize(sunDir)), 0.0); c += sunCol * (smoothstep(0.9993, 0.9996, s) * 6.0 * disc + pow(s, 18.0) * 0.45 + pow(s, 3.0) * 0.12);
+      if (usePano > 0.5) { /* sky rendered in Blender, turned so its sun sits at the mood's bearing */
+        float az = atan(d.x, -d.z) - sunAz; vec2 puv = vec2(fract(0.5 + az / 6.2831853), 0.5 + asin(clamp(h, -1.0, 1.0)) / 3.1415927);
+        c = texture2D(pano, puv).rgb * 4.0 * panoGain; if (h < 0.0) c = mix(c, bot, min(1.0, -h * 25.0)); }
+      float s = max(dot(d, normalize(sunDir)), 0.0); c += sunCol * (smoothstep(0.9993, 0.9996, s) * 6.0 * disc + (pow(s, 18.0) * 0.45 + pow(s, 3.0) * 0.12) * (1.0 - usePano));
       if (h > 0.01) { vec2 uv = d.xz / (h + 0.12) * 1.3; float n = fbm(uv + vec2(3.1, 1.7)); float cl = smoothstep(0.52, 0.78, n) * clouds * smoothstep(0.01, 0.2, h);
         vec3 lit = cloudCol * (0.75 + 0.5 * pow(s, 4.0)); c = mix(c, lit, cl * 0.85); }
       gl_FragColor = vec4(c, 1.0);
@@ -1259,10 +1417,10 @@ const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(); 
 let envRT = null;
 // east is +x, north is -z
 const MOODS = {
-  morning: { bounce: 2.2, label: '🌅 Morning', az: 75, el: 14, sun: '#ffcf9a', si: 2.6, sky: ['#7fa8d6', '#f4d2b0', '#6f6a55'], hemi: ['#c9d7e6', '#7a6a4c', 0.45], amb: 0.15, exp: 1.1, lamps: 0, disc: 1, env: 0.55, cloud: '#fff1e0', clouds: 0.55 },
-  midday: { bounce: 2.8, label: '☀️ Midday', az: 160, el: 68, sun: '#fff6e8', si: 3.4, sky: ['#3a78c8', '#bcd6ee', '#6f6a55'], hemi: ['#d7e7f7', '#8a7756', 0.6], amb: 0.12, exp: 1.0, lamps: 0, disc: 1, env: 0.7, cloud: '#ffffff', clouds: 0.5 },
-  sunset: { bounce: 0.9, label: '🌇 Sunset', az: 285, el: 5, sun: '#ff8a40', si: 2.2, sky: ['#41477e', '#ff9b5a', '#3b3326'], hemi: ['#c58f7a', '#4a3a2a', 0.28], amb: 0.08, exp: 1.1, lamps: .75, disc: 1, env: 0.4, cloud: '#ffb08a', clouds: 0.6 },
-  night: { bounce: 0, label: '🌙 Night', az: 210, el: 42, sun: '#8ea6e0', si: .32, sky: ['#040814', '#142038', '#05070a'], hemi: ['#3a4a78', '#141414', 0.1], amb: 0.02, exp: 1.15, lamps: 1, disc: .25, env: 0.08, cloud: '#2a3350', clouds: 0.35 }
+  morning: { pano: 1, bounce: 2.2, label: '🌅 Morning', az: 75, el: 14, sun: '#ffcf9a', si: 2.6, sky: ['#7fa8d6', '#f4d2b0', '#6f6a55'], hemi: ['#c9d7e6', '#7a6a4c', 0.45], amb: 0.15, exp: 1.1, lamps: 0, disc: 1, env: 0.55, cloud: '#fff1e0', clouds: 0.55 },
+  midday: { pano: 1, bounce: 2.8, label: '☀️ Midday', az: 160, el: 68, sun: '#fff6e8', si: 3.4, sky: ['#3a78c8', '#bcd6ee', '#6f6a55'], hemi: ['#d7e7f7', '#8a7756', 0.6], amb: 0.12, exp: 1.0, lamps: 0, disc: 1, env: 0.7, cloud: '#ffffff', clouds: 0.5 },
+  sunset: { pano: 1, bounce: 0.9, label: '🌇 Sunset', az: 285, el: 5, sun: '#ff8a40', si: 2.2, sky: ['#41477e', '#ff9b5a', '#3b3326'], hemi: ['#c58f7a', '#4a3a2a', 0.28], amb: 0.08, exp: 1.1, lamps: .75, disc: 1, env: 0.4, cloud: '#ffb08a', clouds: 0.6 },
+  night: { pano: 0.03, bounce: 0, label: '🌙 Night', az: 210, el: 42, sun: '#8ea6e0', si: .32, sky: ['#040814', '#142038', '#05070a'], hemi: ['#3a4a78', '#141414', 0.1], amb: 0.02, exp: 1.15, lamps: 1, disc: .25, env: 0.08, cloud: '#2a3350', clouds: 0.35 }
 };
 let mood = 'morning', lampsOn = false, size = 10;
 let sunDir = new THREE.Vector3(0, 1, 0), shadowSz = 0;
@@ -1279,11 +1437,15 @@ function applyMood() {
   sun.color.set(L.sun); sun.intensity = L.si;
   skyMat.uniforms.top.value.set(L.sky[0]); skyMat.uniforms.hor.value.set(L.sky[1]); skyMat.uniforms.bot.value.set(L.sky[2]);
   skyMat.uniforms.sunDir.value.copy(dir); skyMat.uniforms.sunCol.value.set(L.sun); skyMat.uniforms.cloudCol.value.set(L.cloud); skyMat.uniforms.clouds.value = L.clouds;
-  skyMat.uniforms.disc.value = 0; if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, .04); scene.environment = envRT.texture; scene.environmentIntensity = L.env;
-  skyMat.uniforms.disc.value = L.disc;
   hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; amb.intensity = L.amb;
   scene.fog.color.set(L.sky[1]); stars.visible = mood === 'night';
+  const P = SKYP[mood], U = skyMat.uniforms;
+  U.usePano.value = P ? 1 : 0;
+  if (P) { U.pano.value = P.t; U.panoGain.value = L.pano; U.sunAz.value = az; scene.fog.color.setRGB(...P.fog).multiplyScalar(L.pano * 1.1); U.bot.value.copy(scene.fog.color); }
+  else if (HQ) loadSky(mood).then(() => { if (SKYP[mood]) applyMood(); });
   renderer.toneMappingExposure = L.exp;
+  skyMat.uniforms.disc.value = 0; if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene, .04); scene.environment = envRT.texture; scene.environmentIntensity = L.env * (P ? L.penv || 1 : 1);
+  skyMat.uniforms.disc.value = L.disc;
   applyLamps(); carLights();
   for (const b of document.querySelectorAll('#lights [data-mood]')) b.setAttribute('aria-pressed', b.dataset.mood === mood);
 }
@@ -1307,7 +1469,7 @@ async function build(key) {
   }
   if (root) { scene.remove(root); disposeTree(root); }
   root = new THREE.Group(); scene.add(root);
-  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = []; trunks = []; wallGroups = []; baseGround = null; segGrid = null; car = null; signSpots = []; campUnits = []; streetLamps = []; streetPool = []; campRoads = []; roadGrid = new Map(); campDest = []; roadNet = null; endRoute();
+  roofs = []; colliders = []; segs = []; floors = []; lamps = []; fans = []; waters = []; bounces = []; curY = 0; canopy = []; trunks = []; treeList = []; treeLOD = null; campGrass = null; wallGroups = []; baseGround = null; segGrid = null; car = null; signSpots = []; campUnits = []; streetLamps = []; streetPool = []; campRoads = []; roadGrid = new Map(); campDest = []; roadNet = null; endRoute();
   seed = 1234;
   const s = BUILD[key]();
   current = ROOMS.find(r => r.key === key);
@@ -1498,15 +1660,20 @@ function frame() {
   }
   for (const f of fans) f.rotation.y += dt * 5;
   for (const w of waters) w.material.map.offset.x += dt * .01;
-  grassT.value += dt; updateStreet(dt); checkUnit(dt);
+  grassT.value += dt; updateStreet(dt); checkUnit(dt); if (treeLOD && treeLOD.big) updateTreeLOD(); if (campGrass) updateCampGrass();
   if (isCamp) { const om = st.mode === 'overview', fx = om ? ov.t[0] : st.x, fz = om ? ov.t[2] : st.z, sz = !om ? 50 : Math.max(40, Math.min(350, ov.d * .6)); followShadow(fx, groundAt(fx, fz), fz, sz); }
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(() => { if (!paused) frame(); });
 document.addEventListener('visibilitychange', () => { paused = document.hidden; });
-window.__rooms3d = { get nav() { return nav; }, get dest() { return campDest; }, startRoute, get units() { return campUnits; }, get signs() { return signSpots; }, get lamps() { return streetLamps.length; }, carS, startDrive, stopDrive, get ov() { return ov; }, zoomTo, get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
+window.__rooms3d = { scene, get nav() { return nav; }, get dest() { return campDest; }, startRoute, get units() { return campUnits; }, get signs() { return signSpots; }, get lamps() { return streetLamps.length; }, carS, startDrive, stopDrive, get ov() { return ov; }, zoomTo, get roofs() { return roofs; }, camera, build, setMood: m => { mood = m; lampsOn = MOODS[m].lamps > 0; applyMood(); }, setMode, st, frame, step: dt => { last = performance.now() - dt * 1000; frame(); }, renderer, pause: v => { paused = v; } };
 
+if (HQ) {
+  $('#load').textContent = 'Loading the realistic camp…';
+  const assets = Promise.all([loadTextures().then(loadModels).catch(e => console.warn('models', e)), loadSky(mood)]);
+  await Promise.race([assets, new Promise(r => setTimeout(r, 12000))]);
+}
 await build(keyFromHash()); setMode('walk');
 $('#load').hidden = true;
 </script>
